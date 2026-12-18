@@ -1,5 +1,6 @@
 ; Reset restores the full gameplay state and marks route cells.
 resetGame PROC NEAR
+    call speakerStop
     push ax
     push bx
     push cx
@@ -104,6 +105,7 @@ tickDue ENDP
 updateGame PROC NEAR
     cmp state,STATE_PLAY
     jne ug_done
+    xor animationFrame,1
     cmp serverHP,0
     je ug_loss
     cmp spawnDelay,0
@@ -134,9 +136,15 @@ ug_move:
     jmp ug_done
 ug_loss:
     mov state,STATE_LOSE
+    call recordBest
+    mov ax,4000
+    call soundCue
     jmp ug_done
 ug_win:
     mov state,STATE_WIN
+    call recordBest
+    mov ax,850
+    call soundCue
 ug_done:
     ret
 updateGame ENDP

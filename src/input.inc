@@ -19,6 +19,12 @@ handleKey PROC NEAR
     ja hk_dispatch
     sub al,20h
 hk_dispatch:
+    cmp al,'M'
+    jne hk_state
+    xor soundEnabled,1
+    call speakerStop
+    ret
+hk_state:
     cmp state,STATE_MENU
     je hk_menu
     cmp state,STATE_HELP
@@ -85,6 +91,9 @@ hk_play:
     cmp al,'U'
     jne hk_select
     call upgradeDefense
+    jc hk_invalid
+    mov ax,950
+    call soundCue
     ret
 hk_select:
     cmp al,'1'
@@ -101,6 +110,13 @@ hk_slot_valid:
     ret
 hk_deploy:
     call deployDefense
+    jc hk_invalid
+    mov ax,1500
+    call soundCue
+    ret
+hk_invalid:
+    mov ax,4500
+    call soundCue
     ret
 hk_moves:
     cmp ah,4Bh
@@ -141,6 +157,7 @@ hk_down:
     inc cursorY
     ret
 hk_set_pause:
+    call speakerStop
     mov state,STATE_PAUSE
     ret
 hk_pause:
@@ -161,10 +178,12 @@ hk_end:
     call resetGame
     ret
 hk_to_menu:
+    call speakerStop
     mov state,STATE_MENU
     mov menuChoice,0
     ret
 hk_exit:
+    call speakerStop
     mov state,STATE_EXIT
 hk_ret:
     ret

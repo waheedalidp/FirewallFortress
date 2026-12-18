@@ -1,5 +1,8 @@
-; Firewall Fortress - Phase 12 enhanced and core gameplay.
-; COAL Lab CS 226L. Group names/roll numbers to be supplied.
+; FIREWALL FORTRESS - COAL Lab CS 226L, Air University Karachi
+; Group member 1: ____________________ Roll: __________
+; Group member 2: ____________________ Roll: __________
+; Group member 3: ____________________ Roll: __________
+; Original offline tower-defense game; all runtime logic is 8086 assembly.
 .8086
 .MODEL SMALL
 .STACK 200h
@@ -9,7 +12,7 @@ INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
     exitMsg DB 'Firewall Fortress closed.',13,10,24h
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'$'
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,24h
     failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
 INCLUDE src/game_data.inc
@@ -54,20 +57,24 @@ mode_start:
     cmp al,13h
     jne failed
     call gfxPaletteLoad
-    call testGraphics
-    jc failed
     cmp testFlag,1
     jne interactive
+    call testGraphics
+    jc failed
     call testCore
     jc failed
     call testAdvanced
     jc failed
+    call testPolish
+    jc failed
     jmp success_exit
 interactive:
+    call loadBest
     mov state,STATE_MENU
     mov menuChoice,0
     call drawState
 main_loop:
+    call soundService
     call pollKey
     or ax,ax
     jz main_tick
@@ -84,6 +91,7 @@ main_tick:
     call drawState
     jmp main_loop
 success_exit:
+    call speakerStop
     mov ax,0003h
     int 10h
     mov ah,0Fh
@@ -100,6 +108,7 @@ print_exit:
     mov ax,4C00h
     int 21h
 failed:
+    call speakerStop
     mov ax,0003h
     int 10h
     mov dx,OFFSET failMsg
@@ -152,4 +161,6 @@ INCLUDE src/input.inc
 INCLUDE src/ui.inc
 INCLUDE src/core_tests.inc
 INCLUDE src/advanced_tests.inc
+INCLUDE src/polish.inc
+INCLUDE src/polish_tests.inc
 END main
