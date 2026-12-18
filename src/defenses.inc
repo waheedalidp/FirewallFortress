@@ -11,6 +11,13 @@ checkPlacement PROC NEAR
     jb cp_fail
     cmp selected,DEF_TYPES
     ja cp_fail
+    call maxDefense
+    cmp selected,al
+    jbe cp_unlocked
+    mov al,10
+    jmp cp_fail
+cp_unlocked:
+    mov al,5
     cmp enhancedMode,1
     je cp_type_ok
     cmp selected,3
@@ -68,6 +75,8 @@ deployDefense PROC NEAR
     call checkPlacement
     jc dd_fail
     sub credits,dx
+    add creditsSpent,dx
+    inc deployedCount
     mov al,selected
     mov board[di],al
     mov defType[si],al
@@ -131,7 +140,7 @@ at_enemy:
     je at_try_next
     xor bx,bx
     mov bl,enemyPos[si]
-    cmp bx,PATH_LEN
+    cmp bx,PATH_TOTAL
     jae at_try_next
     mov ah,pathCells[bx]
     mov al,defCell[di]
@@ -161,6 +170,12 @@ at_base_range:
     jne at_damage
     mov al,defLevel[di]
     mov enemySlow[si],al
+    test enemySupport[si],4
+    jnz at_honey_paid
+    or enemySupport[si],4
+    mov ax,10
+    call addCredits
+at_honey_paid:
     mov al,BYTE PTR defDelay[bx]
     mov defCool[di],al
     jmp at_next
@@ -180,21 +195,44 @@ at_base_damage:
     mov defCool[di],al
     mov bx,si
     shl bx,1
+    cmp enemyType[si],5
+    jne at_compare
+    ; Periodic armor only after half health.
+    mov ax,enemyMaxHP[bx]
+    shr ax,1
+    cmp enemyHP[bx],ax
+    ja at_compare
+    cmp animationFrame,1
+    jne at_compare
+    shr dx,1
+    jnz at_compare
+    inc dx
+at_compare:
     cmp dx,enemyHP[bx]
     jb at_hit
     mov enemyHP[bx],0
-    mov rewardLife[si],2
-    mov al,defTarget[di]
-    mov rewardCell[si],al
-    mov ax,30
-    call addCredits
-    mov ax,50
-    call addScore
+    call rewardKill
+    cmp enemyType[si],5
+    jne at_cue
+    mov bossDefeated,1
+at_cue:
     mov ax,1050
     call soundCue
     jmp at_next
 at_hit:
     sub enemyHP[bx],dx
+    cmp enemyType[si],5
+    jne at_hit_visual
+    cmp bossReinforced,1
+    je at_hit_visual
+    mov ax,enemyMaxHP[bx]
+    shr ax,1
+    cmp enemyHP[bx],ax
+    ja at_hit_visual
+    mov bossReinforced,1
+    mov bossAdds,3
+    add remaining,3
+at_hit_visual:
     mov hitLife[si],1
     mov hitDamage[si],dl
     cmp soundActive,1
@@ -247,7 +285,7 @@ re_enemy:
     je re_next_enemy
     xor bx,bx
     mov bl,enemyPos[si]
-    cmp bx,PATH_LEN
+    cmp bx,PATH_TOTAL
     jae re_next_enemy
     mov ah,pathCells[bx]
     mov al,defCell[di]
@@ -260,6 +298,11 @@ re_range:
     cmp ax,cx
     ja re_next_enemy
     mov enemyReveal[si],1
+    test enemySupport[si],2
+    jnz re_next_enemy
+    or enemySupport[si],2
+    mov ax,15
+    call addCredits
 re_next_enemy:
     inc si
     jmp re_enemy
@@ -282,6 +325,8 @@ upgradeDefense PROC NEAR
     push si
     cmp enhancedMode,1
     jne ud_fail
+    cmp wave,4
+    jb ud_fail
     cmp credits,75
     jb ud_fail
     cmp cursorX,20
@@ -306,6 +351,8 @@ ud_find:
     cmp defLevel[si],1
     jne ud_fail
     sub credits,75
+    add creditsSpent,75
+    inc upgradeCount
     mov defLevel[si],2
     clc
     jmp ud_done

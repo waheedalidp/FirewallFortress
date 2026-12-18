@@ -35,6 +35,7 @@ testVisual PROC NEAR
     mov enemyReveal[0],1
     mov cursorX,4
     mov cursorY,2
+    mov wave,2
     mov selected,3
     call deployDefense
     jc tv_fail
@@ -56,7 +57,7 @@ testVisual PROC NEAR
     jne tv_fail
     cmp rewardCell[0],22
     jne tv_fail
-    cmp credits,230
+    cmp credits,250
     jne tv_fail
     call drawState
     mov dx,OFFSET frameReward

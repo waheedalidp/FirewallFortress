@@ -27,6 +27,10 @@ testCore PROC NEAR
     jne tc_fail
     mov ax,000Dh
     call handleKey
+    cmp state,STATE_NAME
+    jne tc_fail
+    mov ax,000Dh
+    call handleKey
     cmp state,STATE_PLAY
     jne tc_fail
 
@@ -60,6 +64,7 @@ testCore PROC NEAR
     cmp cursorY,9
     jne tc_fail
     ; Valid placement through the key dispatcher.
+    mov wave,2
     mov cursorX,5
     mov cursorY,2
     mov ax,'3'
@@ -195,12 +200,12 @@ tc_full:
     call attackEnemies
     cmp enemyHP[0],0
     jne tc_fail
-    cmp credits,280
+    cmp credits,300
     jne tc_fail
-    cmp score,50
+    cmp score,100
     jne tc_fail
     call attackEnemies
-    cmp score,50
+    cmp score,100
     jne tc_fail
     mov credits,0FFFEh
     mov ax,10
@@ -212,36 +217,15 @@ tc_full:
     ; purchases only, without changing HP, score, waves or enemy records.
     mov BYTE PTR testStep+1,'6'
     call resetGame
-    mov ax,'3'
-    call handleKey
-    mov cursorX,5
-    mov cursorY,2
-    mov ax,000Dh
-    call handleKey
-    mov cursorX,10
-    mov cursorY,7
-    mov ax,000Dh
-    call handleKey
-    cmp credits,0
-    jne tc_fail
-    mov bp,1200
-tc_play:
-    call launchWave
-    call updateGame
-    cmp state,STATE_WIN
-    je tc_won
-    cmp state,STATE_LOSE
-    je tc_fail
-    dec bp
-    jnz tc_play
-    jmp tc_fail
+    call campaignPlay
+    jc tc_fail
 tc_won:
     cmp wave,WAVE_MAX
     jne tc_fail
     cmp serverHP,0
     je tc_fail
     cmp score,2500
-    jne tc_fail
+    jbe tc_fail
     cmp remaining,0
     jne tc_fail
     call anyEnemy

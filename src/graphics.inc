@@ -221,8 +221,13 @@ glyph_dash:
     jmp glyph_index
 glyph_plus:
     cmp cl,'+'
-    jne glyph_blank
+    jne glyph_percent
     mov cl,40
+    jmp glyph_index
+glyph_percent:
+    cmp cl,37
+    jne glyph_blank
+    mov cl,41
     jmp glyph_index
 glyph_blank:
     mov cl,36
@@ -313,15 +318,52 @@ gp_wait_new:
     jnz gp_copy
     loop gp_wait_new
 gp_copy:
+    xor dx,dx
+    cmp testFlag,1
+    je gp_copy_select
+    cmp state,STATE_PLAY
+    jne gp_copy_select
+    cmp shakeEnabled,1
+    jne gp_copy_select
+    cmp bannerTicks,14
+    jb gp_copy_select
+    mov dl,bannerTicks
+    and dl,1
+    inc dl
+gp_copy_select:
     mov ax,SEG frameBuffer
     mov ds,ax
     mov ax,0A000h
     mov es,ax
     xor si,si
     xor di,di
-    mov cx,32000
     cld
+    or dl,dl
+    jnz gp_shift
+    mov cx,32000
     rep movsw
+    jmp gp_end
+gp_shift:
+    mov dh,200
+gp_shift_row:
+    cmp dl,1
+    jne gp_shift_left
+    xor al,al
+    stosb
+    mov cx,319
+    rep movsb
+    inc si
+    jmp gp_shift_next
+gp_shift_left:
+    inc si
+    mov cx,319
+    rep movsb
+    xor al,al
+    stosb
+gp_shift_next:
+    dec dh
+    jnz gp_shift_row
+gp_end:
     pop es
     pop ds
     pop di

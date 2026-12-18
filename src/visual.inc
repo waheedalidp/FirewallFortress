@@ -137,7 +137,7 @@ db_path_begin:
     xor di,di
 db_path:
     cmp di,PATH_LEN
-    jae db_cache
+    jae db_branches
     mov al,pathCells[di]
     call cellToPixel
     mov bx,di
@@ -147,6 +147,36 @@ db_path:
     call artBlit
     inc di
     jmp db_path
+db_branches:
+    mov di,PATH_LEN
+db_branch_loop:
+    cmp di,PATH_TOTAL
+    jae db_cache
+    mov al,pathCells[di]
+    call cellToPixel
+    mov bl,17
+    mov cl,routeWave[di]
+    cmp cl,wave
+    ja db_branch_reserved
+    mov bl,C_PATH
+db_branch_reserved:
+    mov cx,16
+    mov si,16
+    call gfxFillRect
+    add ax,4
+    add dx,7
+    mov cx,8
+    mov si,2
+    mov bl,18
+    mov ch,routeWave[di]
+    cmp ch,wave
+    ja db_branch_dim
+    mov bl,C_CYAN
+db_branch_dim:
+    xor ch,ch
+    call gfxFillRect
+    inc di
+    jmp db_branch_loop
 db_cache:
     push ds
     push es
@@ -182,7 +212,7 @@ enemyVisualPixel PROC NEAR
     mov bp,dx
     xor bx,bx
     mov bl,lastEnemyPos[si]
-    cmp bl,PATH_LEN
+    cmp bl,PATH_TOTAL
     jae evp_done
     mov al,pathCells[bx]
     call cellToPixel
@@ -228,6 +258,10 @@ enemyBarWidth PROC NEAR
     mov cl,typeHP[bx]
     mov bx,di
     shl bx,1
+    cmp enemyMaxHP[bx],0
+    je ebw_max_ready
+    mov cx,enemyMaxHP[bx]
+ebw_max_ready:
     mov ax,enemyHP[bx]
     or ax,ax
     jz ebw_empty
@@ -328,9 +362,9 @@ drw_loop:
     call gfxFillRect
     pop dx
     pop ax
-    cmp ax,284
+    cmp ax,278
     jbe drw_x
-    mov ax,284
+    mov ax,278
 drw_x:
     sub dx,8
     cmp rewardLife[di],1
@@ -341,6 +375,18 @@ drw_y:
     jae drw_text
     mov dx,16
 drw_text:
+    push ax
+    mov bx,di
+    shl bx,1
+    mov ax,rewardAmount[bx]
+    call formatWord
+    mov al,numberBuf[2]
+    mov rewardText[1],al
+    mov al,numberBuf[3]
+    mov rewardText[2],al
+    mov al,numberBuf[4]
+    mov rewardText[3],al
+    pop ax
     mov si,OFFSET rewardText
     mov bl,C_GREEN
     call gfxText

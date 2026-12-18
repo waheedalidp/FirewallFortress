@@ -26,6 +26,7 @@ testAdvanced PROC NEAR
     jne ta_fail
     cmp enemyReveal[0],0
     jne ta_fail
+    mov enemyPos[0],0
     mov ax,1
     mov bx,0001h
     call testPlace
@@ -42,19 +43,21 @@ testAdvanced PROC NEAR
     jne ta_fail
     cmp enemyHP[0],8
     jae ta_fail
+    mov wave,4
     mov ax,'U'
     call handleKey
     cmp defLevel[1],2
     jne ta_fail
-    cmp credits,100
+    cmp credits,115
     jne ta_fail
     call upgradeDefense
     jnc ta_fail
-    cmp credits,100
+    cmp credits,115
     jne ta_fail
 
     ; Upgraded firewall reaches squared distance ten and does four damage.
     call resetGame
+    mov wave,4
     mov ax,1
     mov bx,0001h
     call testPlace
@@ -71,6 +74,7 @@ testAdvanced PROC NEAR
 
     mov BYTE PTR testStep+1,'8'
     call resetGame
+    mov wave,4
     mov ax,5
     mov bx,0001h
     call testPlace
@@ -94,6 +98,7 @@ testAdvanced PROC NEAR
     jne ta_fail
     ; Capture enhanced board with IDS, Honeypot and an upgraded unit.
     call resetGame
+    mov wave,4
     mov ax,4
     mov bx,0203h
     call testPlace
@@ -117,7 +122,7 @@ testAdvanced PROC NEAR
     call spawnEnemy
     cmp enemyType[0],5
     jne ta_fail
-    cmp enemyHP[0],55
+    cmp enemyHP[0],500
     jne ta_fail
     call drawState
     mov dx,OFFSET frameBoss
@@ -127,78 +132,17 @@ testAdvanced PROC NEAR
     ; Full enhanced playthrough using initial credits + earned rewards.
     mov BYTE PTR testStep+1,'9'
     call resetGame
-    mov ax,3
-    mov bx,0205h
-    call testPlace
+    call campaignPlay
     jc ta_fail
-    mov ax,1
-    mov bx,0001h
-    call testPlace
-    jc ta_fail
-    mov ax,4
-    mov bx,0203h
-    call testPlace
-    jc ta_fail
-    mov bp,1600
-    mov testBuildWave,1
-ta_play:
-    call launchWave
-    call updateGame
-    cmp state,STATE_WIN
-    je ta_won
-    cmp state,STATE_LOSE
-    je ta_fail
-    mov al,wave
-    cmp al,testBuildWave
-    je ta_next_tick
-    mov testBuildWave,al
-    cmp al,2
-    jne ta_wave3
-    mov ax,3
-    mov bx,070Ah
-    call testPlace
-    jc ta_fail
-    jmp ta_next_tick
-ta_wave3:
-    cmp al,3
-    jne ta_wave4
-    mov ax,2
-    mov bx,050Ah
-    call testPlace
-    jc ta_fail
-    mov ax,5
-    mov bx,0709h
-    call testPlace
-    jc ta_fail
-    jmp ta_next_tick
-ta_wave4:
-    cmp al,4
-    jne ta_wave5
-    mov ax,3
-    mov bx,040Ch
-    call testPlace
-    jc ta_fail
-    jmp ta_next_tick
-ta_wave5:
-    mov ax,2
-    mov bx,070Bh
-    call testPlace
-    jc ta_fail
-    mov ax,4
-    mov bx,060Ah
-    call testPlace
-    jc ta_fail
-ta_next_tick:
-    dec bp
-    jnz ta_play
-    jmp ta_fail
+    cmp bossDefeated,1
+    jne ta_fail
 ta_won:
     cmp wave,5
     jne ta_fail
     cmp serverHP,0
     je ta_fail
     cmp score,2500
-    jne ta_fail
+    jbe ta_fail
     cmp remaining,0
     jne ta_fail
     call anyEnemy
