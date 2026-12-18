@@ -113,74 +113,55 @@ drawMenu PROC NEAR
     FF_RECT 151,9,18,18,C_BLUE
     FF_SPRITE 156,14,spriteFirewall
     mov ax,112
-    mov dx,34
+    mov dx,30
     mov si,OFFSET title1
     mov bl,C_CYAN
     call drawLarge
     mov ax,112
-    mov dx,53
+    mov dx,46
     mov si,OFFSET title2
     mov bl,C_ORANGE
     call drawLarge
-    FF_TEXT 88,75,tagLine,C_WHITE
-    cmp enhancedMode,1
-    jne dm_core_mode
-    FF_TEXT 91,84,modeAdvanced,C_GREEN
-    jmp dm_mode_done
-dm_core_mode:
-    FF_TEXT 100,84,modeCore,C_GRAY
-dm_mode_done:
-    cmp difficulty,1
-    jne dm_diff_hard
-    FF_TEXT 8,12,diffEasy,C_GREEN
-    jmp dm_diff_done
-dm_diff_hard:
-    cmp difficulty,2
-    jne dm_diff_normal
-    FF_TEXT 8,12,diffHard,C_ORANGE
-    jmp dm_diff_done
-dm_diff_normal:
-    FF_TEXT 8,12,diffNormal,C_GRAY
-dm_diff_done:
-    FF_TEXT 8,43,bestLabel,C_CYAN
-    call currentBest
-    mov cx,8
-    mov dx,54
-    mov bl,C_WHITE
-    call drawValue
-    FF_TEXT 260,43,soundLabel,C_CYAN
-    cmp soundEnabled,1
-    jne dm_sound_off
-    FF_TEXT 260,54,soundOn,C_GREEN
-    jmp dm_sound_done
-dm_sound_off:
-    FF_TEXT 260,54,soundOff,C_GRAY
-dm_sound_done:
-    FF_RECT 86,92,148,62,C_NAVY
+    FF_TEXT 88,64,tagLine,C_WHITE
+    FF_RECT 73,76,174,93,C_NAVY
+    xor ax,ax
     mov al,menuChoice
-    cmp al,0
-    jne dm_second
-    FF_RECT 89,95,142,15,C_GRID
-    jmp dm_labels
-dm_second:
-    cmp al,1
-    jne dm_third
-    FF_RECT 89,115,142,15,C_GRID
-    jmp dm_labels
-dm_third:
-    FF_RECT 89,135,142,15,C_GRID
-dm_labels:
-    FF_TEXT 130,99,menuStart,C_YELLOW
-    FF_TEXT 124,119,menuHelp,C_WHITE
-    FF_TEXT 127,139,menuExit,C_WHITE
-    FF_TEXT 91,158,keyMenu,C_GRAY
-    FF_SPRITE 25,177,spriteVirus
-    FF_SPRITE 44,177,spriteWorm
-    FF_SPRITE 63,177,spriteTrojan
-    FF_SPRITE 244,177,spriteFirewall
-    FF_SPRITE 263,177,spriteAntivirus
-    FF_SPRITE 282,177,spriteIPS
+    mov bx,12
+    mul bx
+    add ax,78
+    mov dx,ax
+    FF_RECT 75,dx,170,11,C_GRID
+    xor di,di
+dm_item:
+    cmp di,7
+    jae dm_footer
+    mov bx,di
+    shl bx,1
+    mov si,menuLabels[bx]
+    mov ax,di
+    mov bx,12
+    mul bx
+    add ax,80
+    mov dx,ax
+    mov ax,94
+    mov bl,C_WHITE
+    cmp BYTE PTR menuChoice,0
+    jne dm_check
+dm_check:
+    mov bh,menuChoice
+    xor cx,cx
+    mov cl,bh
+    cmp di,cx
+    jne dm_draw
+    mov bl,C_YELLOW
+dm_draw:
+    call gfxText
+    inc di
+    jmp dm_item
+dm_footer:
+    FF_TEXT 4,178,keyMenu,C_CYAN
     FF_TEXT 60,192,brand,C_GRAY
+    call drawModeText
     ret
 drawMenu ENDP
 
@@ -303,7 +284,7 @@ dg_enemy:
     je dg_enemy_next
     xor bx,bx
     mov bl,enemyPos[di]
-    cmp bx,PATH_LEN
+    cmp bx,PATH_TOTAL
     jae dg_enemy_next
     mov si,di
     call enemyVisualPixel
@@ -331,8 +312,14 @@ dg_enemy_spy:
 dg_enemy_boss:
     mov si,OFFSET ArtBoss
 dg_enemy_sprite:
+    cmp enemyType[di],5
+    jne dg_small_enemy
+    call drawBossSprite
+    jmp dg_sprite_done
+dg_small_enemy:
     mov cx,12
     call artBlit
+dg_sprite_done:
     mov cx,12
     mov si,2
     sub dx,2
@@ -448,6 +435,7 @@ dg_mode_label_done:
     jne dg_core_slots
     call drawAdvancedSlots
     call drawFooter
+    call drawCampaignHUD
     ret
 dg_core_slots:
     FF_RECT 2,178,104,12,C_GRID
@@ -469,6 +457,7 @@ dg_labels:
     FF_TEXT 112,181,gameAV,C_GREEN
     FF_TEXT 218,181,gameIPS,C_CYAN
     call drawFooter
+    call drawCampaignHUD
     ret
 drawGame ENDP
 
@@ -485,51 +474,50 @@ composeState PROC NEAR
     ret
 dr_help:
     cmp state,STATE_HELP
-    jne dr_game
+    jne dr_config
     call drawHelp
+    ret
+dr_config:
+    cmp state,STATE_CONFIG
+    jne dr_name
+    call drawConfig
+    ret
+dr_name:
+    cmp state,STATE_NAME
+    jne dr_ency
+    call drawName
+    ret
+dr_ency:
+    cmp state,STATE_ENC
+    jne dr_scores
+    call drawEncy
+    ret
+dr_scores:
+    cmp state,STATE_SCORES
+    jne dr_settings
+    call drawLeaderboard
+    ret
+dr_settings:
+    cmp state,STATE_SETTINGS
+    jne dr_end
+    call drawSettings
+    ret
+dr_end:
+    cmp state,STATE_WIN
+    je dr_result
+    cmp state,STATE_LOSE
+    jne dr_game
+dr_result:
+    call drawResults
     ret
 dr_game:
     call drawGame
     cmp state,STATE_PAUSE
-    jne dr_lose
+    jne dr_done
     FF_RECT 78,77,164,44,C_CYAN
     FF_RECT 79,78,162,42,C_NAVY
     FF_TEXT 142,86,pauseTitle,C_YELLOW
     FF_TEXT 104,105,pauseHelp,C_WHITE
-    ret
-dr_lose:
-    cmp state,STATE_LOSE
-    je dr_final
-    cmp state,STATE_WIN
-    jne dr_done
-dr_final:
-    FF_RECT 62,53,196,94,C_RED
-    cmp state,STATE_WIN
-    jne dr_loss_border
-    FF_RECT 62,53,196,94,C_GREEN
-dr_loss_border:
-    FF_RECT 63,54,194,92,C_NAVY
-    cmp state,STATE_WIN
-    jne dr_loss_title
-    FF_TEXT 118,63,winTitle,C_GREEN
-    jmp dr_final_score
-dr_loss_title:
-    FF_TEXT 115,63,loseTitle,C_RED
-dr_final_score:
-    FF_TEXT 109,83,finalScore,C_CYAN
-    mov ax,score
-    mov cx,145
-    mov dx,96
-    mov bl,C_WHITE
-    call drawValue
-    FF_TEXT 78,115,endHelp,C_YELLOW
-    FF_TEXT 123,132,endExit,C_WHITE
-    FF_TEXT 70,96,bestLabel,C_CYAN
-    call currentBest
-    mov cx,100
-    mov dx,96
-    mov bl,C_YELLOW
-    call drawValue
 dr_done:
     ret
 composeState ENDP
@@ -577,8 +565,11 @@ drawRangePreview PROC NEAR
     mov bp,defRange[bx]
     xor di,di
 rp_loop:
-    cmp di,PATH_LEN
+    cmp di,PATH_TOTAL
     jae rp_pop
+    mov al,routeWave[di]
+    cmp al,wave
+    ja rp_next
     call cursorToCell
     mov ah,pathCells[di]
     call cellDist2
@@ -610,6 +601,12 @@ drawFooter PROC NEAR
     jnz df_select
     mov al,previewResult
 df_select:
+    cmp al,10
+    jne df_select_normal
+    mov si,OFFSET hintLocked
+    mov bl,C_RED
+    jmp df_draw
+df_select_normal:
     mov bl,C_GRAY
     cmp al,9
     jne df_normal

@@ -1,47 +1,24 @@
-FIREWALL FORTRESS v1.3 - 8086 Assembly, Windows DOSBox
-
-1. Extract this archive into C:\FF13 (or choose another folder).
-2. Exit the old Fortress game and reopen DOSBox.
-3. Enter:
-       mount c c:\ff13
-       c:
-       FORTRESS.EXE
-4. Alt+Enter toggles full screen; Ctrl+F12 increases DOSBox CPU cycles
-   if the visuals seem slow. Tests/play.conf is an optional faster profile.
-
-DEMO THE THREE DIFFERENT DEFENSES
-Start Core mode. At the initial cursor (col 1, row 0):
-1. Press 1, Enter: spend 50 credits. Orange Firewall gate appears
-   across the nearest eligible road cell; enemies that cross it wait longer.
-2. Press Right once, 2, Enter: spend 100 credits on an Antivirus.
-   The green laser will target Virus enemies with bonus damage.
-3. Press Right three times, Down twice, 3, Enter: spend 150 on IPS.
-   Cyan tracer bursts will show its rapid targeting.
-4. Press Space to start wave 1. Towers fire automatically.
-   You may need to use earned credits to add more towers as waves progress.
-   This setup demonstrates effects; it is not a guaranteed full-game strategy.
-
-CORE VICTORY STRATEGY (tested)
-On a fresh game select IPS (3); Right x4, Down x2, Enter (5,2).
-Right x5, Down x5, Enter (10,7). Press Space to launch each wave.
-This legal setup won all five waves in automated Core testing.
-
-OTHER CONTROLS
-Arrows/WASD move, 1-5 select, Enter deploys, Space launches wave,
-P pause/resume, Esc menu/exit, E toggle Enhanced from title, M mute,
-U upgrade in Enhanced mode. Yellow route marks show selected range.
-The green server must survive all five waves.
-
-FIREWALL: needs a road cell within 3 cells. Gate crossing adds one tick
-(two if upgraded); stacked gates on the same cell use the strongest delay.
-ANTIVIRUS: green laser and +2 damage against Virus.
-IPS: rapid cyan tracer effect.
-IDS: reveals hidden Spyware and shows purple target ray.
-HONEYPOT: slows enemy movement, shows orange target ray.
-All damage uses the actual combat rules immediately; visuals show the
-resolved target rather than separately simulated moving bullets.
-
-NEW VISUALS: health bars now scale to the actual enemy maximum.
-Green/yellow/red indicates health. Fallen threats show +30 CR.
-
-Press D on the title to choose Normal/Easy/Hard. Normal = 300, Easy = 450, Hard = 225 starting credits. Normal only saves best scores.
+FIREWALL FORTRESS v2.0 - 8086 Assembly campaign
+Extract the ZIP into C:\FF20, then in DOSBox:
+    mount c c:\ff20
+    c:
+    FORTRESS.EXE
+Alt+Enter full screen. Ctrl+F12 raises DOSBox cycles if needed.
+Choose Mode and Difficulty (E and D), Start Game, enter name, Enter.
+Core: Firewall/AV/IPS. Enhanced: also IDS/Honeypot, upgrades, boss.
+W1 FW/AV. W2 IPS + second route. W3 IDS (Enhanced).
+W4 third route + Honeypot/upgrades (Enhanced). W5 final.
+Arrows/WASD move; 1-5 select; Enter deploy; U upgrade; I inspect;
+Space launches wave; P pauses; Esc menu; M sound.
+Settings K toggles brief shake. Reserved dim route cells cannot be built on.
+Tip: begin with AV near the first bends, add IPS near route joins.
+Enemy rewards: virus 50 CR, worm 75, Trojan 100, spyware 125, boss 300.
+Each cleared wave gives 100 CR + 200 pts; perfect defense adds 50 CR +100 pts.
+Combos add 50 score every 3 consecutive kills; leaks reset combo.
+Boss 500 HP Normal; 400 Easy / 650 Hard. It adds 3 reinforcements at half HP,
+has periodic armor, and must not reach the server.
+Rating: score 40% (benchmarks Core 8000/Enhanced 10500), time 35% (240s target),
+HP 25%. Letter rank and leaderboard sort use rating, score, time and HP.
+Six local top-five categories. Victory only; defeat is F. FFRANK.DAT saves totals.
+Planning and combat count toward time; pause excluded.
+Results only on victory/defeat; no separate per-wave result screen.

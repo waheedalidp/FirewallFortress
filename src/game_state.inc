@@ -36,10 +36,11 @@ rg_path:
     mov bl,pathCells[si]
     mov board[bx],0FFh
     inc si
-    cmp si,PATH_LEN
+    cmp si,PATH_TOTAL
     jb rg_path
     call startWave
     mov state,STATE_PLAY
+    call resetMatchClock
     call resetTimer
     pop es
     pop di
@@ -60,6 +61,15 @@ startWave PROC NEAR
     mov spawnDelay,0
     mov preparing,1
     mov statusCode,0
+    mov backdropReady,0
+    mov ax,serverHP
+    mov waveStartHP,ax
+    call startBanner
+    call maxDefense
+    cmp selected,al
+    jbe sw_selection
+    mov selected,1
+sw_selection:
     push cx
     push si
     xor si,si
@@ -79,6 +89,7 @@ launchWave PROC NEAR
     cmp preparing,1
     jne lw_done
     mov preparing,0
+    mov bannerTicks,0
     mov statusCode,0
     call resetTimer
 lw_done:
@@ -165,22 +176,35 @@ ug_move:
     call anyEnemy
     or al,al
     jnz ug_done
+    inc wavesCleared
+    mov ax,100
+    call addCredits
+    mov ax,200
+    call addScore
+    mov ax,serverHP
+    cmp ax,waveStartHP
+    jne ug_wave_done
+    mov ax,50
+    call addCredits
+    mov ax,100
+    call addScore
+ug_wave_done:
     cmp wave,WAVE_MAX
     jae ug_win
     inc wave
-    mov ax,40
-    call addCredits
     call startWave
     jmp ug_done
 ug_loss:
     mov state,STATE_LOSE
-    call recordBest
+    call finishMatch
     mov ax,4000
     call soundCue
     jmp ug_done
 ug_win:
     mov state,STATE_WIN
-    call recordBest
+    mov ax,2500
+    call addScore
+    call finishMatch
     mov ax,850
     call soundCue
 ug_done:

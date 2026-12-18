@@ -10,8 +10,17 @@ findGate PROC NEAR
     xor dx,dx
     mov si,1
 fg_loop:
-    cmp si,PATH_LEN-1
+    cmp si,PATH_TOTAL
     jae fg_done
+    cmp si,PATH_LEN-1
+    je fg_next
+    cmp si,40
+    je fg_next
+    cmp si,46
+    je fg_next
+    mov al,routeWave[si]
+    cmp al,wave
+    ja fg_next
     mov ax,di
     mov ah,pathCells[si]
     call cellDist2
@@ -66,6 +75,16 @@ agd_next:
     jmp agd_loop
 agd_done:
     add al,ch
+    cmp ch,0
+    je agd_no_reward
+    test enemySupport[si],1
+    jnz agd_no_reward
+    or enemySupport[si],1
+    push ax
+    mov ax,5
+    call addCredits
+    pop ax
+agd_no_reward:
     pop dx
     pop cx
     pop bx
@@ -90,7 +109,7 @@ dag_loop:
     mov bl,defGate[di]
     cmp bl,2
     jb dag_next
-    cmp bl,PATH_LEN
+    cmp bl,PATH_TOTAL+1
     jae dag_next
     dec bx
     mov al,pathCells[bx]
@@ -158,7 +177,7 @@ drawAttackRay PROC NEAR
     je dar_cell
     xor bx,bx
     mov bl,enemyPos[si]
-    cmp bx,PATH_LEN
+    cmp bx,PATH_TOTAL
     jae dar_cell
     mov al,pathCells[bx]
     cmp al,defTarget[di]

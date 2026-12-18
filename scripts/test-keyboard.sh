@@ -18,7 +18,8 @@ capture title
 key Down Return
 capture help
 key Escape Return
-key 3 Return
+key W A H E E D Return
+key 2 Return
 capture prep
 key space
 capture game

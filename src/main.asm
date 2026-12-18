@@ -12,7 +12,7 @@ INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
     exitMsg DB 'Firewall Fortress closed.',13,10,24h
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,'FF_COMBAT_OK',13,10,'FF_VISUAL_OK',13,10,24h
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,'FF_COMBAT_OK',13,10,'FF_VISUAL_OK',13,10,'FF_CAMPAIGN_OK',13,10,24h
     failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
 INCLUDE src/game_data.inc
@@ -81,14 +81,18 @@ mode_start:
     jc failed
     call testVisual
     jc failed
+    call testCampaign
+    jc failed
     jmp success_exit
 interactive:
     call loadBest
+    call loadLeaderboard
     mov state,STATE_MENU
     mov menuChoice,0
     call drawState
 main_loop:
     call soundService
+    call matchClockService
     call pollKey
     or ax,ax
     jz main_tick
@@ -101,8 +105,11 @@ main_tick:
     jne main_loop
     cmp preparing,1
     jne main_simulation
+    call bannerService
+    jc main_build_draw
     call buildVisualDue
     jnc main_loop
+main_build_draw:
     call drawState
     jmp main_loop
 main_simulation:
@@ -195,4 +202,8 @@ INCLUDE src/combat.inc
 INCLUDE src/combat_tests.inc
 INCLUDE src/visual.inc
 INCLUDE src/visual_tests.inc
+INCLUDE src/campaign.inc
+INCLUDE src/leaderboard.inc
+INCLUDE src/campaign_ui.inc
+INCLUDE src/campaign_tests.inc
 END main

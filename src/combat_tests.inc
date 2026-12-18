@@ -31,6 +31,7 @@ testCombat PROC NEAR
     cmp enemyWait[0],3
     jne tcom_fail
     mov enhancedMode,1
+    mov wave,4
     call upgradeDefense
     jc tcom_fail
     mov enemyPos[0],0
@@ -63,6 +64,7 @@ testCombat PROC NEAR
     call saveFrame
     jc tcom_fail
     call resetGame
+    mov wave,2
     mov selected,3
     mov cursorX,3
     call deployDefense

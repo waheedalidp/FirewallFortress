@@ -43,3 +43,9 @@
 - Antivirus fires a green beam with bonus Virus damage; IPS renders cyan tracer bursts. IDS and Honeypot use purple/orange attack connections.
 - Bounded integer Bresenham renderer in the RAM frame buffer; real attack targets drive visuals.
 - Regression checks verify gate placement and delay, no-gate rejection, bonus damage, tracer/beam pixels and existing playthroughs.
+
+## v2.0
+- Progressive unlocks and dynamic route activation, difficulty scaling, final boss armor/reinforcements.
+- Malware-specific rewards, support rewards, combo, perfect wave and victory bonuses.
+- Name entry, six persistent scoreboards, performance rating, full match stats, encyclopedia and tower inspection.
+- Wave banner and brief optional shake; no intermediate results screen.

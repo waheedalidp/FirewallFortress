@@ -38,3 +38,15 @@ Original 12x12 pixel sprites, beveled directional road, cached circuitry, true f
 Press D at the title to choose Normal (300 credits), Easy (450) or Hard (225). Only Normal records a best score. Use Space to launch waves at your own pace.
 
 IPS has an aimed muzzle and a bright moving shot highlight; damage resolution remains deterministic at fire time.
+
+## v2.0 campaign and competition
+Five waves share a reserved network map with second and third entrances activating
+in waves 2 and 4. Core and Enhanced remain separate; defenses progressively
+unlock. Normal/Easy/Hard affect starting credits, HP and movement cadence.
+The Enhanced boss has 500 normal HP, armor and one reinforcement event.
+Match rating uses the fixed score/time/HP benchmarks listed in START_HERE.txt.
+The six local leaderboards save the best five successful runs by rating,
+score, time and HP. Failure is F and does not enter the victory board.
+Name entry, configuration, encyclopedia, tower inspection, settings and
+full end-game results are implemented in Assembly. The BIOS clock is
+used for timing (18.2 Hz), excluding pause. No online service or real malware.
