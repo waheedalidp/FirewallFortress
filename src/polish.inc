@@ -171,6 +171,8 @@ ub_done:
 updateBest ENDP
 
 recordBest PROC NEAR
+    cmp difficulty,0
+    jne rb_done
     cmp testFlag,1
     je rb_done
     call updateBest

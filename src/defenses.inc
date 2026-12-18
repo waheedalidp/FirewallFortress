@@ -75,6 +75,7 @@ deployDefense PROC NEAR
     mov defCell[si],al
     mov defCool[si],0
     mov defLevel[si],1
+    mov placedLife[si],4
     mov defGate[si],0
     cmp selected,1
     jne dd_status
@@ -153,6 +154,8 @@ at_base_range:
     mov al,pathCells[bx]
     mov defTarget[di],al
     mov defFlash[di],1
+    mov ax,si
+    mov shotEnemy[di],al
     pop bx
     cmp defType[di],5
     jne at_damage
@@ -180,13 +183,28 @@ at_base_damage:
     cmp dx,enemyHP[bx]
     jb at_hit
     mov enemyHP[bx],0
+    mov rewardLife[si],2
+    mov al,defTarget[di]
+    mov rewardCell[si],al
     mov ax,30
     call addCredits
     mov ax,50
     call addScore
+    mov ax,1050
+    call soundCue
     jmp at_next
 at_hit:
     sub enemyHP[bx],dx
+    mov hitLife[si],1
+    mov hitDamage[si],dl
+    cmp soundActive,1
+    je at_next
+    mov ax,2200
+    cmp defType[di],2
+    jne at_sound
+    mov ax,750
+at_sound:
+    call soundCue
     jmp at_next
 at_try_next:
     inc si

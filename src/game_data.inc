@@ -2,6 +2,7 @@
 state DB STATE_MENU
 menuChoice DB 0
 enhancedMode DB 0
+difficulty DB 0 ; 0 normal, 1 easy, 2 hard
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
@@ -17,6 +18,14 @@ scoreBuffer DW 0,0,0
 scoreExtra DB 0
 resetBegin LABEL BYTE
 animationFrame DB 0
+visualPhase DB 4
+hitLife DB ENEMY_MAX DUP(0)
+hitDamage DB ENEMY_MAX DUP(0)
+rewardLife DB ENEMY_MAX DUP(0)
+rewardCell DB ENEMY_MAX DUP(0)
+lastEnemyPos DB ENEMY_MAX DUP(0)
+shotEnemy DB DEF_MAX DUP(0)
+placedLife DB DEF_MAX DUP(0)
 preparing DB 0
 statusCode DB 0
 defFlash DB DEF_MAX DUP(0)
@@ -45,6 +54,12 @@ defCool DB DEF_MAX DUP(0)
 defLevel DB DEF_MAX DUP(0)
 resetEnd LABEL BYTE
 
+backdropReady DB 0
+visualClock DW 0
+frameVisual DB 'VISUAL.RAW',0
+frameReward DB 'REWARD.RAW',0
+rewardText DB '+30 CR',0
+hitText DB '-00',0
 previewResult DB 0
 lineX DW 0
 lineY DW 0
@@ -90,6 +105,10 @@ hintNoUpgrade DB 'UPGRADE 75 - LEVEL 2 MAX',0
 hintEnemy DB 'RED THREATS - GREEN SERVER - GREEN CURSOR',0
 hintReady DB 'ARROWS MOVE - ENTER PLACE',0
 bestLabel DB 'BEST',0
+diffNormal DB 'D NORMAL',0
+diffEasy DB 'D EASY',0
+diffHard DB 'D HARD',0
+helpDifficulty DB 'D MENU DIFFICULTY - NORMAL BEST ONLY',0
 soundLabel DB 'SOUND M',0
 soundOn DB 'ON',0
 soundOff DB 'OFF',0
@@ -150,3 +169,15 @@ endExit DB 'X EXIT TO DOS',0
 
 spacePrompt DB 'SPACE START',0
 livePrompt DB 'P PAUSE ESC',0
+
+ringX DW 0
+ringY DW 0
+ringR DB 0
+ringRadius DB 48,32,64,80,48
+ringCos DB 64,63,59,53,45,36,24,12,0,-12,-24,-36,-45,-53,-59,-63,-64,-63,-59,-53,-45,-36,-24,-12,0,12,24,36,45,53,59,63
+ringSin DB 0,12,24,36,45,53,59,63,64,63,59,53,45,36,24,12,0,-12,-24,-36,-45,-53,-59,-63,-64,-63,-59,-53,-45,-36,-24,-12
+
+aimX DW 0
+aimY DW 0
+aimDX DW 0
+aimDY DW 0

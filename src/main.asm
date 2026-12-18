@@ -12,7 +12,7 @@ INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
     exitMsg DB 'Firewall Fortress closed.',13,10,24h
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,'FF_COMBAT_OK',13,10,24h
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,'FF_COMBAT_OK',13,10,'FF_VISUAL_OK',13,10,24h
     failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
 INCLUDE src/game_data.inc
@@ -20,10 +20,14 @@ INCLUDE assets/game_data.inc
 INCLUDE assets/palette.inc
 INCLUDE assets/font.inc
 INCLUDE assets/sprites.inc
+INCLUDE assets/visual.inc
 
 ; Dedicated uninitialized far segment; never part of the 64 KiB DGROUP.
 .FARDATA? FrameBufferSeg
 frameBuffer DB 64001 DUP (?)
+
+.FARDATA? BackdropSeg
+backdrop DB 64000 DUP (?)
 
 .CODE
 main PROC
@@ -75,6 +79,8 @@ mode_start:
     jc failed
     call testCombat
     jc failed
+    call testVisual
+    jc failed
     jmp success_exit
 interactive:
     call loadBest
@@ -94,10 +100,21 @@ main_tick:
     cmp state,STATE_PLAY
     jne main_loop
     cmp preparing,1
-    je main_loop
-    call tickDue
+    jne main_simulation
+    call buildVisualDue
     jnc main_loop
+    call drawState
+    jmp main_loop
+main_simulation:
+    call tickDue
+    jnc main_visual
     call updateGame
+    mov visualPhase,0
+    call drawState
+    jmp main_loop
+main_visual:
+    call visualDue
+    jnc main_loop
     call drawState
     jmp main_loop
 success_exit:
@@ -176,4 +193,6 @@ INCLUDE src/polish_tests.inc
 INCLUDE src/ux_tests.inc
 INCLUDE src/combat.inc
 INCLUDE src/combat_tests.inc
+INCLUDE src/visual.inc
+INCLUDE src/visual_tests.inc
 END main

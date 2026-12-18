@@ -35,6 +35,15 @@ hk_state:
     je hk_pause
     jmp hk_end
 hk_menu:
+    cmp al,'D'
+    jne hk_mode_key
+    inc difficulty
+    cmp difficulty,3
+    jb hk_diff_done
+    mov difficulty,0
+hk_diff_done:
+    ret
+hk_mode_key:
     cmp al,'E'
     jne hk_menu_normal
     xor enhancedMode,1
