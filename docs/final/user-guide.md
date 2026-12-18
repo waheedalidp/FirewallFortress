@@ -27,3 +27,5 @@ Best scores are separate per mode and written after a completed run to FFSCORE.D
 
 ## v1.1 controls and visual feedback
 Every wave starts in BUILD mode. Enemies remain frozen until Space is pressed. Move with arrows, select a tower with 1–5 and press Enter. Green cursor means a legal affordable placement; red means blocked, occupied or unaffordable. Yellow dots show reachable path cells when building. The footer explains errors and always shows Space Start during planning. During a live wave the tower and real target briefly flash when it attacks; the game still accepts placements. Press P to pause even during a build phase. Alt+Enter is DOSBox fullscreen on Windows. The suggested DOSBox setting is cycles=fixed 12000 for smoother display; game timing is based on BIOS ticks.
+
+The game defaults to Core for beginners. Press E at the title screen for Enhanced mode.

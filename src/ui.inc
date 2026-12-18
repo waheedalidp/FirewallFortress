@@ -428,10 +428,10 @@ dg_cursor_color:
     mov dx,4
     mov bl,C_WHITE
     call drawValue
-    FF_TEXT 158,4,hudWave,C_CYAN
+    FF_TEXT 154,4,hudWave,C_CYAN
     mov bh,wave
     add bh,'0'
-    mov ax,188
+    mov ax,180
     mov dx,4
     mov bl,C_WHITE
     call gfxGlyph
@@ -442,9 +442,9 @@ dg_cursor_color:
 dg_live:
     FF_TEXT 195,4,hudLive,C_ORANGE
 dg_mode_label_done:
-    FF_TEXT 228,4,hudCR,C_YELLOW
+    FF_TEXT 234,4,hudCR,C_YELLOW
     mov ax,credits
-    mov cx,247
+    mov cx,253
     mov dx,4
     mov bl,C_YELLOW
     call drawValue
@@ -625,7 +625,11 @@ df_select:
 df_occ:
     cmp al,2
     jne df_money
+    mov si,OFFSET hintOccupiedCore
+    cmp enhancedMode,1
+    jne df_occ_color
     mov si,OFFSET hintOccupied
+df_occ_color:
     mov bl,C_ORANGE
     jmp df_draw
 df_money:
@@ -665,6 +669,9 @@ df_noupgrade:
     jmp df_draw
 df_default:
     mov si,OFFSET hintReady
+    cmp enhancedMode,1
+    jne df_draw
+    mov si,OFFSET hintReadyEnhanced
 df_draw:
     mov ax,4
     mov dx,192

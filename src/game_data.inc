@@ -1,7 +1,7 @@
 ; Contiguous resettable mutable state, parallel fixed-size arrays.
 state DB STATE_MENU
 menuChoice DB 0
-enhancedMode DB 1
+enhancedMode DB 0
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
@@ -57,6 +57,8 @@ hintPlaced DB 'PLACED - AUTO ATTACK',0
 hintActivePlaced DB 'DEFENSE PLACED - AUTO ATTACK',0
 hintRoad DB 'BLOCKED - MOVE OFF PATH',0
 hintOccupied DB 'OCCUPIED - MOVE OR U UPGRADE',0
+hintOccupiedCore DB 'OCCUPIED - CHOOSE EMPTY CELL',0
+hintReadyEnhanced DB 'ENTER PLACE - U UPGRADE 75',0
 hintMoney DB 'NEED CREDITS - PICK CHEAPER',0
 hintFull DB 'DEFENSE LIMIT REACHED',0
 hintInvalid DB 'INVALID SELECTION OR CELL',0
