@@ -11,7 +11,7 @@ An original cybersecurity-themed tower-defense mini-game for Air University Kara
 - Planned enhancements only: IDS, Honeypot, Spyware, Ransomware boss, upgrades, sound, animations, persistent high score.
 
 ## Status
-Phase 01 — architecture and project initialization. No runnable executable yet. Phase 02 establishes and verifies the instructor-approved 16-bit toolchain. Do not substitute Irvine32 or a high-level game engine.
+Phase 02 — smoke program and automated toolchain checks proposed. The first EXE validates VGA/video memory and DOS exit; it is not the game. Build status is determined by the PR checks. Do not substitute Irvine32 or a high-level game engine.
 
 ## Repository
 | Location | Purpose |

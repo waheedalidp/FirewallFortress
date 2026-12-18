@@ -21,3 +21,6 @@ No game executable exists yet. These are acceptance tests, not passing results. 
 | T15 Regression | multiple waves, repeat restarts | stable play with no hangs or crashes |
 
 Optional tests: disabled slots, special enemy behavior, upgrades, speaker cleanup and high score persistence only if respective enhancements ship.
+
+## Phase 02 smoke automation
+`scripts/test-smoke.sh` exercises the `.8086` positive and negative controls, VGA check and clean DOS return in two emulators. These are smoke checks for T01 and part of T12/T13, not complete gameplay acceptance. Full T01/T12/T13 are repeated for the final game.
