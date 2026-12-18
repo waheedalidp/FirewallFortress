@@ -685,6 +685,7 @@ dpBuy:
  mov delayLeft[di],0
  mov flash[di],0
  mov towerKills[di],0
+ mov disabled[di],0
  inc towerCount
  mov ax,towerCount
  cmp ax,peak

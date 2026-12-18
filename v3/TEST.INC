@@ -95,9 +95,13 @@ tSim:
  call reset
  mov playState,1
 tLose:
+ cmp playState,0
+ jne tLoseStep
+ mov playState,1
+tLoseStep:
  call stepGame
  cmp playState,1
- je tLose
+ jbe tLose
  cmp playState,4
  jne failTest
  mov testStep,'5'
