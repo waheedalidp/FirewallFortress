@@ -596,6 +596,21 @@ drawRangePreview ENDP
 
 ; Persistent context-sensitive message and separate action prompt.
 drawFooter PROC NEAR
+    cmp sellPending,0
+    je df_feedback
+    FF_TEXT 4,192,sellAsk,C_YELLOW
+    ret
+df_feedback:
+    cmp statusCode,11
+    jne df_empty
+    FF_TEXT 4,192,sellDone,C_GREEN
+    ret
+df_empty:
+    cmp statusCode,12
+    jne df_standard
+    FF_TEXT 4,192,sellEmpty,C_ORANGE
+    ret
+df_standard:
     mov al,statusCode
     or al,al
     jnz df_select

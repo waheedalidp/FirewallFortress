@@ -303,7 +303,7 @@ gfxPresent PROC NEAR
     cmp testFlag,1
     je gp_copy
     mov dx,03DAh
-    mov cx,2048
+    mov cx,8192
 gp_wait_old:
     in al,dx
     test al,8
@@ -311,7 +311,7 @@ gp_wait_old:
     loop gp_wait_old
     jmp gp_copy
 gp_wait_new_begin:
-    mov cx,2048
+    mov cx,8192
 gp_wait_new:
     in al,dx
     test al,8

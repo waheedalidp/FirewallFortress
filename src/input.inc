@@ -133,6 +133,18 @@ hk_help:
     je hk_to_menu
     ret
 hk_play:
+    cmp sellPending,0
+    je hk_sell_key
+    mov sellPending,0
+    mov statusCode,0
+    cmp al,27
+    je hk_to_menu
+    cmp al,'Y'
+    je sellConfirm
+    ret
+hk_sell_key:
+    cmp al,'R'
+    je sellRequest
     cmp al,32
     jne hk_play_normal
     call launchWave
@@ -287,7 +299,7 @@ handleName PROC NEAR
 hn_append:
     xor bx,bx
     mov bl,nameLength
-    cmp bl,8
+    cmp bl,16
     jae hn_done
     mov playerName[bx],al
     inc nameLength

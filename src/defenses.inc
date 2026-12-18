@@ -367,3 +367,87 @@ ud_done:
     pop ax
     ret
 upgradeDefense ENDP
+
+; R quotes the tower under the cursor. Only Y commits the sale.
+sellRequest:
+    mov inspectFlag,0
+    call cursorToCell
+    xor si,si
+sr_loop:
+    cmp si,DEF_MAX
+    jae sr_empty
+    cmp defType[si],0
+    je sr_next
+    cmp defCell[si],al
+    je sr_found
+sr_next:
+    inc si
+    jmp sr_loop
+sr_empty:
+    mov statusCode,12
+    ret
+sr_found:
+    mov ax,si
+    inc al
+    mov sellPending,al
+    xor bx,bx
+    mov bl,defType[si]
+    dec bx
+    shl bx,1
+    mov ax,defCost[bx]
+    cmp defLevel[si],2
+    jne sr_rate
+    add ax,75
+sr_rate:
+    cmp preparing,1
+    je sr_quote
+    mov bx,7
+    mul bx
+    mov bx,10
+    div bx
+sr_quote:
+    mov sellPrice,ax
+    call formatWord
+    mov ax,WORD PTR numberBuf+2
+    mov WORD PTR sellAsk+9,ax
+    mov WORD PTR sellDone+8,ax
+    mov al,numberBuf+4
+    mov sellAsk+11,al
+    mov sellDone+10,al
+    ret
+sellConfirm:
+    call cursorToCell
+    xor si,si
+sc_loop:
+    cmp si,DEF_MAX
+    jae sr_empty
+    cmp defType[si],0
+    je sc_next
+    cmp defCell[si],al
+    je sc_found
+sc_next:
+    inc si
+    jmp sc_loop
+sc_found:
+    xor ah,ah
+    mov di,ax
+    mov board[di],0
+    mov defType[si],0
+    mov defCell[si],0
+    mov defLevel[si],0
+    mov defGate[si],0
+    mov defCool[si],0
+    mov defFlash[si],0
+    mov defTarget[si],0
+    mov shotEnemy[si],0
+    mov placedLife[si],0
+    shl si,1
+    mov defKills[si],0
+    mov ax,sellPrice
+    add credits,ax
+    jnc sc_ok
+    mov credits,65535
+sc_ok:
+    sub creditsSpent,ax
+    mov statusCode,11
+    ret

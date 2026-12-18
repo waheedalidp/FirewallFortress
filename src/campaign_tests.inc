@@ -142,6 +142,35 @@ testCampaign PROC NEAR
     mov enhancedMode,0
     mov difficulty,0
     call resetGame
+    mov selected,2
+    call deployDefense
+    jc tca_fail
+    mov ax,'R'
+    call handleKey
+    cmp sellPrice,100
+    jne tca_fail
+    mov ax,'N'
+    call handleKey
+    cmp defType[0],2
+    jne tca_fail
+    mov ax,'R'
+    call handleKey
+    mov ax,'Y'
+    call handleKey
+    cmp credits,START_CREDITS
+    jne tca_fail
+    cmp board[1],0
+    jne tca_fail
+    call deployDefense
+    jc tca_fail
+    mov preparing,0
+    mov ax,'R'
+    call handleKey
+    mov ax,'Y'
+    call handleKey
+    cmp credits,START_CREDITS-30
+    jne tca_fail
+    call resetGame
     mov state,STATE_WIN
     mov score,11700
     mov elapsedSeconds,240
@@ -168,7 +197,7 @@ testCampaign PROC NEAR
     jne tca_fail
     cmp leaderRows[0],'A'
     jne tca_fail
-    cmp leaderRows[16],'B'
+    cmp leaderRows[24],'B'
     jne tca_fail
     mov enhancedMode,1
     mov difficulty,2
@@ -177,7 +206,7 @@ testCampaign PROC NEAR
     call finishMatch
     cmp leaderPosition,1
     jne tca_fail
-    cmp leaderRows[400],'C'
+    cmp leaderRows[600],'C'
     jne tca_fail
     mov leaderPath,OFFSET leaderTest
     call saveLeaderboard
@@ -186,9 +215,9 @@ testCampaign PROC NEAR
     call loadLeaderboard
     cmp leaderRows[0],'A'
     jne tca_fail
-    cmp leaderRows[16],'B'
+    cmp leaderRows[24],'B'
     jne tca_fail
-    cmp leaderRows[400],'C'
+    cmp leaderRows[600],'C'
     jne tca_fail
     mov dx,leaderPath
     mov ah,41h

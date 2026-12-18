@@ -18,9 +18,16 @@ capture title
 key Down Return
 capture help
 key Escape Return
-key W A H E E D Return
+key W A H E E D space A L I
+capture fullname
+key Return
 key 2 Return
 capture prep
+key r
+capture sell
+key y
+capture sold
+key Return
 key space
 capture game
 key p

@@ -4,18 +4,18 @@ menuChoice DB 0
 enhancedMode DB 0
 difficulty DB 0 ; 0 normal, 1 easy, 2 hard
 exitFlag DB 0
-shakeEnabled DB 1
+shakeEnabled DB 0
 encyPage DB 0
-playerName DB 8 DUP(0),0
+playerName DB 16 DUP(0),0
 nameLength DB 0
 clockLow DW 0
 clockHigh DW 0
 clockRepaint DB 0
 scoreBack DB STATE_MENU
-leaderFile DB 'FFRANK.DAT',0
+leaderFile DB 'FF21RANK.DAT',0
 leaderTest DB 'FFRTST.DAT',0
 leaderPath DW OFFSET leaderFile
-leaderSignature DW 5235h
+leaderSignature DW 5236h
 leaderRows DB RANK_COUNT*RANK_SIZE DUP(0)
 leaderLow DW 6 DUP(0)
 leaderHigh DW 6 DUP(0)
@@ -74,6 +74,8 @@ lastEnemyPos DB ENEMY_MAX DUP(0)
 shotEnemy DB DEF_MAX DUP(0)
 placedLife DB DEF_MAX DUP(0)
 preparing DB 0
+sellPending DB 0
+sellPrice DW 0
 statusCode DB 0
 defFlash DB DEF_MAX DUP(0)
 defTarget DB DEF_MAX DUP(0)
@@ -141,9 +143,12 @@ hintLive DB 'ARROWS MOVE - ENTER PLACE - P PAUSE - ESC',0
 hintPlaced DB 'PLACED - AUTO ATTACK',0
 hintActivePlaced DB 'DEFENSE PLACED - AUTO ATTACK',0
 hintRoad DB 'BLOCKED - RESERVED NETWORK PATH',0
-hintOccupied DB 'OCCUPIED - MOVE OR U UPGRADE',0
-hintOccupiedCore DB 'OCCUPIED - CHOOSE EMPTY CELL',0
+hintOccupied DB 'R SELL - U UPGRADE - I INFO',0
+hintOccupiedCore DB 'R SELL - I INFO',0
 hintReadyEnhanced DB 'ENTER PLACE - U UPGRADE 75',0
+sellAsk DB 'SELL FOR 000 CR?  Y YES  N NO',0
+sellDone DB 'REFUND +000 CR',0
+sellEmpty DB 'SELECT A TOWER TO SELL',0
 hintMoney DB 'NEED CREDITS - PICK CHEAPER',0
 hintFull DB 'DEFENSE LIMIT REACHED',0
 hintInvalid DB 'INVALID SELECTION OR CELL',0
@@ -173,7 +178,7 @@ frameBoss DB 'BOSS.RAW',0
 modeCore DB 'MODE CORE - E TOGGLE',0
 modeAdvanced DB 'MODE ENHANCED - E TOGGLE',0
 helpAdvanced DB 'LOCKED TOWERS UNLOCK EACH WAVE',0
-helpUpgrade DB 'U UPGRADE 75 - ENHANCED WAVE 4+',0
+helpUpgrade DB 'R SELL - U UPGRADE WAVE 4+',0
 aFW DB '1 FW50',0
 aAV DB '2 AV100',0
 aIPS DB '3 IPS150',0
@@ -252,8 +257,8 @@ difficultyNames DW OFFSET diffShortNormal,OFFSET diffShortEasy,OFFSET diffShortH
 diffShortNormal DB 'NORMAL',0
 diffShortEasy DB 'EASY',0
 diffShortHard DB 'HARD',0
-nameTitle DB 'ENTER PLAYER NAME',0
-nameHint DB 'A-Z / 0-9 - ENTER START',0
+nameTitle DB 'PLAYER NAME 1-16',0
+nameHint DB 'SPACE OK - ENTER START',0
 nameHint2 DB 'BACKSPACE EDIT - ESC MENU',0
 setTitle DB 'SETTINGS',0
 setShake DB 'K - SCREEN SHAKE',0
