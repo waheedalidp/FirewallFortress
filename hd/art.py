@@ -98,3 +98,17 @@ for t in range(1,14):
    rect(5,y,22,6,0);rect(7,y+2,12,2,6);rect(22,y+2,3,2,c)
  out+=im.tobytes()
 open('HD.ART','wb').write(out)
+# Separate 48px boss with mechanical legs, armored shell and bright core.
+canvas(48,48)
+for y in [11,21,31]:
+ for x,a in [(13,-1),(34,1)]:
+  line([(x,y),(x+a*8,y-4),(x+a*11,y+5)],28,4)
+  line([(x,y-1),(x+a*8,y-5),(x+a*11,y+4)],13,2)
+  orb(x+a*8,y-4,2,30)
+panel(8,4,32,36,28,13);panel(11,7,26,29,27,29)
+rect(14,11,20,15,0)
+for x in [15,26]:
+ rect(x,15,7,7,29);rect(x+1,16,5,4,30);rect(x+2,16,3,2,10)
+for x in range(15,35,5):rect(x,28,3,8,13)
+rect(18,5,12,2,30)
+with open('HD.ART','ab') as f:f.write(im.tobytes())

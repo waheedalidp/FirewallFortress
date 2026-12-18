@@ -11,7 +11,7 @@ okMsg db 'HD PASS 640x480 8bpp - combat victory loss restart pause and DOS retur
 failMsg db 'HD FAIL','$'
 modeInfo db 256 dup(0)
 palette db 768 dup(0)
-sprites db 13312 dup(0)
+sprites db 15616 dup(0)
 rows dw 480 dup(0)
 saved dw 320 dup(0)
 gran dw 0
@@ -22,6 +22,7 @@ lastClock dw 0
 curX dw 0
 curY dw 0
 inkColor db 0
+spriteWidth dw 32
 buf db '00000',0
 bBuild db 'BUILD',0
 bLive db 'LIVE',0
@@ -212,7 +213,7 @@ ivRead:
  jb ivRead
  mov ax,ds
  mov dx,offset sprites
- mov cx,13312
+ mov cx,15616
  call readChunk
  jc ivBad
  mov bx,handle
@@ -285,7 +286,7 @@ ivBad:
  ret
 initVideo endp
 
-; Publish only the completed board and changing HUD rows. Split scanlines
+; Publish the completed frame. Split scanlines
 ; at 64K boundaries, convert bank numbers to VBE granularity units.
 selectBank proc near
  push bx
@@ -398,9 +399,27 @@ icon proc near
  mov bx,dx
  shl bx,1
  mov bp,32
+ mov spriteWidth,32
+ cmp si,offset sprites+9216
+ jne icRow
+ mov si,offset sprites+13312
+ mov bp,48
+ mov spriteWidth,48
+ mov bx,dx
+ sub bx,8
+ shl bx,1
+ cmp di,8
+ jb icLeft
+ sub di,8
+ cmp di,592
+ jbe icRow
+ mov di,592
+ jmp icRow
+icLeft:
+ xor di,di
 icRow:
  mov es,rows[bx]
- mov cx,32
+ mov cx,spriteWidth
  push di
 icPixel:
  lodsb
@@ -960,6 +979,10 @@ drEnemy:
  mov ax,ex[si]
  mov dx,ey[si]
  call icon
+ cmp bp,8
+ jne drBarPos
+ sub dx,8
+drBarPos:
  add ax,2
  sub dx,3
  push bp
@@ -977,6 +1000,10 @@ drEnemy:
  mov ax,ex[si]
  add ax,2
  mov dx,ey[si]
+ cmp bp,8
+ jne drLifePos
+ sub dx,8
+drLifePos:
  sub dx,3
  mov bl,11
  cmp cx,12
