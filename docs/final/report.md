@@ -19,3 +19,5 @@ Embedded systems, firmware, device drivers, game rendering, state machines, memo
 Commented assembly, DOS executable, listing, build instructions, screenshots, tests, short report, presentation and viva guide. See the accompanying CI evidence for actual results rather than assuming all checks passed. JWasm is MASM-compatible; the university's exact MASM/TASM installation requires an instructor-machine verification before submission.
 
 V1.1 gameplay update: offscreen frame composition, bounded retrace synchronization, planning mode before every wave, Space start, range preview, placement feedback and actual attack markers. The five-tick simulation remains independent of DOSBox CPU speed.
+
+v1.2 combat implements directional gates on the road, actual crossing delay and a Bresenham line routine writing only to the offscreen buffer. Antivirus bonus damage differentiates defenses; green beam and cyan tracers visualize actual resolved targets.

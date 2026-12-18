@@ -21,6 +21,7 @@ preparing DB 0
 statusCode DB 0
 defFlash DB DEF_MAX DUP(0)
 defTarget DB DEF_MAX DUP(0)
+defGate DB DEF_MAX DUP(0) ; path index+1; 0 means no gate
 serverHP DW 0
 credits DW 0
 score DW 0
@@ -45,6 +46,28 @@ defLevel DB DEF_MAX DUP(0)
 resetEnd LABEL BYTE
 
 previewResult DB 0
+lineX DW 0
+lineY DW 0
+lineEndX DW 0
+lineEndY DW 0
+lineDX DW 0
+lineDY DW 0
+lineStepX DW 0
+lineStepY DW 0
+lineStepOffsetY DW 0
+lineErr DW 0
+lineStyle DB 0
+lineCount DB 0
+frameGate DB 'GATE.RAW',0
+frameLaser DB 'LASER.RAW',0
+frameTracer DB 'TRACER.RAW',0
+hintNoGate DB 'FW NEEDS A NEARBY BLUE PATH',0
+hintGatePlaced DB 'GATE BUILT - SLOWS THREATS',0
+hintFirewall DB 'ENTER PLACE - FW GATE',0
+hintAV DB 'ENTER PLACE - AV LASER',0
+hintIPS DB 'ENTER PLACE - IPS TRACERS',0
+hintIDS DB 'ENTER PLACE - IDS SCAN',0
+hintHoney DB 'ENTER PLACE - HONEY TRAP',0
 framePrep DB 'PREP.RAW',0
 frameBlocked DB 'BLOCK.RAW',0
 frameShot DB 'SHOT.RAW',0
@@ -102,8 +125,8 @@ keyMenu DB 'UP/DOWN ENTER - M SOUND',0
 helpTitle DB 'INSTRUCTIONS',0
 help1 DB 'PROTECT GREEN SERVER FROM 5 WAVES',0
 help2 DB 'ARROWS/WASD - MOVE - GREEN VALID RED BLOCK',0
-help3 DB '1 FIREWALL 50 - 2 ANTIVIRUS 100',0
-help4 DB '3 IPS 150 - ENTER PLACE - SPACE START',0
+help3 DB '1 FW50 GATE SLOWS - 2 AV100 LASER',0
+help4 DB '3 IPS150 TRACERS - ENTER PLACE - SPACE',0
 help5 DB 'BUILD FIRST - TOWERS ATTACK AUTOMATICALLY',0
 help6 DB 'P PAUSE/RESUME - ESC MENU',0
 help7 DB 'YELLOW PATH DOTS SHOW SELECTED TOWER RANGE',0

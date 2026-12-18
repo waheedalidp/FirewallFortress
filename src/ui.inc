@@ -255,6 +255,7 @@ dg_path_paint:
     jmp dg_path
 dg_def_begin:
     call drawRangePreview
+    call drawAllGates
     xor di,di
 dg_def:
     cmp di,DEF_MAX
@@ -292,7 +293,8 @@ dg_def_sprite:
     je dg_no_flash
     push ax
     push dx
-    ; Small muzzle flash by the tower and contact spark at the actual target.
+    ; Actual-target beam/tracer followed by muzzle and impact sparks.
+    call drawAttackRay
     sub ax,2
     sub dx,2
     mov cx,3
@@ -617,6 +619,12 @@ drawFooter PROC NEAR
     mov al,previewResult
 df_select:
     mov bl,C_GRAY
+    cmp al,9
+    jne df_normal
+    mov si,OFFSET hintNoGate
+    mov bl,C_RED
+    jmp df_draw
+df_normal:
     cmp al,1
     jne df_occ
     mov si,OFFSET hintRoad
@@ -653,6 +661,10 @@ df_placed:
     cmp al,6
     jne df_upgrade
     mov si,OFFSET hintPlaced
+    cmp selected,1
+    jne df_placed_color
+    mov si,OFFSET hintGatePlaced
+df_placed_color:
     mov bl,C_GREEN
     jmp df_draw
 df_upgrade:
@@ -668,10 +680,19 @@ df_noupgrade:
     mov bl,C_ORANGE
     jmp df_draw
 df_default:
-    mov si,OFFSET hintReady
-    cmp enhancedMode,1
-    jne df_draw
-    mov si,OFFSET hintReadyEnhanced
+    mov si,OFFSET hintFirewall
+    cmp selected,1
+    je df_draw
+    mov si,OFFSET hintAV
+    cmp selected,2
+    je df_draw
+    mov si,OFFSET hintIPS
+    cmp selected,3
+    je df_draw
+    mov si,OFFSET hintIDS
+    cmp selected,4
+    je df_draw
+    mov si,OFFSET hintHoney
 df_draw:
     mov ax,4
     mov dx,192

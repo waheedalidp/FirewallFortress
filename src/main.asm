@@ -12,7 +12,7 @@ INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
     exitMsg DB 'Firewall Fortress closed.',13,10,24h
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,24h
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'FF_POLISH_OK',13,10,'FF_UX_OK',13,10,'FF_COMBAT_OK',13,10,24h
     failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
 INCLUDE src/game_data.inc
@@ -72,6 +72,8 @@ mode_start:
     call testPolish
     jc failed
     call testUX
+    jc failed
+    call testCombat
     jc failed
     jmp success_exit
 interactive:
@@ -172,4 +174,6 @@ INCLUDE src/advanced_tests.inc
 INCLUDE src/polish.inc
 INCLUDE src/polish_tests.inc
 INCLUDE src/ux_tests.inc
+INCLUDE src/combat.inc
+INCLUDE src/combat_tests.inc
 END main
