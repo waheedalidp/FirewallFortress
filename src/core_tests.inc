@@ -224,8 +224,8 @@ tc_won:
     jne tc_fail
     cmp serverHP,0
     je tc_fail
-    cmp score,5000
-    jne tc_fail
+    cmp score,2500
+    jbe tc_fail
     cmp remaining,0
     jne tc_fail
     call anyEnemy

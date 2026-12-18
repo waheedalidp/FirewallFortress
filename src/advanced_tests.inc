@@ -141,8 +141,8 @@ ta_won:
     jne ta_fail
     cmp serverHP,0
     je ta_fail
-    cmp score,5000
-    jne ta_fail
+    cmp score,2500
+    jbe ta_fail
     cmp remaining,0
     jne ta_fail
     call anyEnemy

@@ -28,6 +28,10 @@ cplay_win:
     clc
     ret
 cplay_fail:
+    mov BYTE PTR testStep,'P'
+    mov al,wave
+    add al,'0'
+    mov testStep+1,al
     stc
     ret
 campaignPlay ENDP
