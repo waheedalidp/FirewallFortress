@@ -11,7 +11,7 @@ An original cybersecurity-themed tower-defense mini-game for Air University Kara
 - Planned enhancements only: IDS, Honeypot, Spyware, Ransomware boss, upgrades, sound, animations, persistent high score.
 
 ## Status
-Phase 03 — VGA graphics engine and static design preview. Run FORTRESS.EXE to view the preview and press any key to return to DOS. /TEST exercises graphics and captures the native screen. It is not playable yet. Build status is determined by CI. Do not substitute Irvine32 or a high-level game engine.
+Phases 04–11 — playable core integration. FORTRESS.EXE starts the game menu. /TEST exercises graphics plus the actual core game rules, including a five-wave victory, and captures all six real VGA screens. Build status is determined by CI. Do not substitute Irvine32 or a high-level game engine.
 
 ## Repository
 | Location | Purpose |

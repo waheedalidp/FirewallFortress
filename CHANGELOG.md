@@ -13,3 +13,7 @@
 - Add VGA palette, bounded pixel/rectangle routines, original bitmap font and transparent sprites.
 - Render static game-board preview, HUD, defenses, enemies, server and cursor.
 - Verify graphics primitives, capture actual VGA buffer and generate PNG evidence in both emulators.
+
+## Unreleased — Phases 04–11
+- Integrate menu and instructions, grid/cursor/path, enemy and tower pools, range/cooldowns, HP and economy, five waves, pause, restart, win/loss and clean exit.
+- Add deterministic integration checks and real captures for six screens in both emulators.

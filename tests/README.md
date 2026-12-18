@@ -27,3 +27,6 @@ Optional tests: disabled slots, special enemy behavior, upgrades, speaker cleanu
 
 ## Phase 03 graphics checks
 The executable tests corner pixels, rejected coordinates, rectangle clipping, zero-size shapes, transparent sprites and bitmap text. /TEST exports the actual VGA buffer; the host checks specific pixels and produces a PNG for each emulator. See docs/graphics.md. Automated evidence is pending until workflow passes.
+
+## Phases 04–11 core integration
+The `/TEST` route runs deterministic integration assertions and a full five-wave playthrough using actual state logic/purchases. Six distinct VGA state exports are validated by host landmarks. CI success is required. Interactive human demo and sustained performance remain final QA items.

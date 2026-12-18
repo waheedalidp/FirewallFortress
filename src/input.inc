@@ -1,0 +1,156 @@
+; Poll BIOS keyboard and normalize Latin lowercase. AX=0 if no key.
+pollKey PROC NEAR
+    mov ah,01h
+    int 16h
+    jz pk_none
+    xor ah,ah
+    int 16h
+    ret
+pk_none:
+    xor ax,ax
+    ret
+pollKey ENDP
+
+; AX BIOS key: AL ASCII, AH scan. All screens use this dispatcher.
+handleKey PROC NEAR
+    cmp al,'a'
+    jb hk_dispatch
+    cmp al,'z'
+    ja hk_dispatch
+    sub al,20h
+hk_dispatch:
+    cmp state,STATE_MENU
+    je hk_menu
+    cmp state,STATE_HELP
+    je hk_help
+    cmp state,STATE_PLAY
+    je hk_play
+    cmp state,STATE_PAUSE
+    je hk_pause
+    jmp hk_end
+hk_menu:
+    cmp al,27
+    je hk_exit
+    cmp ah,48h
+    je hk_menu_up
+    cmp al,'W'
+    je hk_menu_up
+    cmp ah,50h
+    je hk_menu_down
+    cmp al,'S'
+    je hk_menu_down
+    cmp al,13
+    jne hk_ret
+    cmp menuChoice,0
+    jne hk_menu_notstart
+    call resetGame
+    ret
+hk_menu_notstart:
+    cmp menuChoice,1
+    jne hk_exit
+    mov state,STATE_HELP
+    ret
+hk_menu_up:
+    cmp menuChoice,0
+    jne hk_up_dec
+    mov menuChoice,2
+    ret
+hk_up_dec:
+    dec menuChoice
+    ret
+hk_menu_down:
+    inc menuChoice
+    cmp menuChoice,3
+    jb hk_ret
+    mov menuChoice,0
+    ret
+hk_help:
+    cmp al,27
+    je hk_to_menu
+    cmp al,13
+    je hk_to_menu
+    ret
+hk_play:
+    cmp al,27
+    je hk_to_menu
+    cmp al,'P'
+    je hk_set_pause
+    cmp al,13
+    je hk_deploy
+    cmp al,'1'
+    jb hk_moves
+    cmp al,'3'
+    ja hk_moves
+    sub al,'0'
+    mov selected,al
+    ret
+hk_deploy:
+    call deployDefense
+    ret
+hk_moves:
+    cmp ah,4Bh
+    je hk_left
+    cmp al,'A'
+    je hk_left
+    cmp ah,4Dh
+    je hk_right
+    cmp al,'D'
+    je hk_right
+    cmp ah,48h
+    je hk_up
+    cmp al,'W'
+    je hk_up
+    cmp ah,50h
+    je hk_down
+    cmp al,'S'
+    je hk_down
+    ret
+hk_left:
+    cmp cursorX,0
+    je hk_ret
+    dec cursorX
+    ret
+hk_right:
+    cmp cursorX,19
+    jae hk_ret
+    inc cursorX
+    ret
+hk_up:
+    cmp cursorY,0
+    je hk_ret
+    dec cursorY
+    ret
+hk_down:
+    cmp cursorY,9
+    jae hk_ret
+    inc cursorY
+    ret
+hk_set_pause:
+    mov state,STATE_PAUSE
+    ret
+hk_pause:
+    cmp al,27
+    je hk_to_menu
+    cmp al,'P'
+    jne hk_ret
+    mov state,STATE_PLAY
+    call resetTimer
+    ret
+hk_end:
+    cmp al,27
+    je hk_to_menu
+    cmp al,'X'
+    je hk_exit
+    cmp al,13
+    jne hk_ret
+    call resetGame
+    ret
+hk_to_menu:
+    mov state,STATE_MENU
+    mov menuChoice,0
+    ret
+hk_exit:
+    mov state,STATE_EXIT
+hk_ret:
+    ret
+handleKey ENDP

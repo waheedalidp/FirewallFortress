@@ -1,31 +1,26 @@
-; Firewall Fortress - Phase 03 VGA graphics engine.
+; Firewall Fortress - Phases 04-11 playable core.
 ; COAL Lab CS 226L. Group names/roll numbers to be supplied.
 .8086
 .MODEL SMALL
 .STACK 200h
 INCLUDE include/constants.inc
 INCLUDE include/graphics_macros.inc
+INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'$'
-    failMsg DB 'FF_SMOKE_FAIL',13,10,'$'
-    frameName DB 'FRAME.RAW',0
-    demoScore DB 'SCORE 000450',0
-    demoHP DB 'HP',0
-    demoWave DB 'WAVE 3/5',0
-    demoCredit DB 'CR 250',0
-    demoFW DB '1 FW 50',0
-    demoAV DB '2 AV 100',0
-    demoIPS DB '3 IPS 150',0
-    demoFooter DB 'GRAPHICS DEMO - PRESS ANY KEY',0
+    exitMsg DB 'Firewall Fortress closed.',13,10,24h
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'$'
+    failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
+INCLUDE src/game_data.inc
+INCLUDE assets/game_data.inc
 INCLUDE assets/palette.inc
 INCLUDE assets/font.inc
 INCLUDE assets/sprites.inc
 
 .CODE
 main PROC
-    ; At EXE entry ES is PSP. Recognize /TEST, otherwise preview waits.
+    ; At EXE entry ES is PSP. Recognize /TEST, otherwise run interactive game.
     mov ax,@data
     mov ds,ax
     xor cx,cx
@@ -61,15 +56,31 @@ mode_start:
     call gfxPaletteLoad
     call testGraphics
     jc failed
-    call drawDemo
     cmp testFlag,1
-    jne wait_key
-    call saveFrame
+    jne interactive
+    call testCore
     jc failed
     jmp success_exit
-wait_key:
-    xor ah,ah
-    int 16h
+interactive:
+    mov state,STATE_MENU
+    mov menuChoice,0
+    call drawState
+main_loop:
+    call pollKey
+    or ax,ax
+    jz main_tick
+    call handleKey
+    cmp state,STATE_EXIT
+    je success_exit
+    call drawState
+main_tick:
+    cmp state,STATE_PLAY
+    jne main_loop
+    call tickDue
+    jnc main_loop
+    call updateGame
+    call drawState
+    jmp main_loop
 success_exit:
     mov ax,0003h
     int 10h
@@ -77,7 +88,11 @@ success_exit:
     int 10h
     cmp al,03h
     jne failed
+    mov dx,OFFSET exitMsg
+    cmp testFlag,1
+    jne print_exit
     mov dx,OFFSET passMsg
+print_exit:
     mov ah,09h
     int 21h
     mov ax,4C00h
@@ -88,6 +103,9 @@ failed:
     mov dx,OFFSET failMsg
     mov ah,09h
     int 21h
+    mov dx,OFFSET testStep
+    mov ah,09h
+    int 21h
     mov ax,4C01h
     int 21h
 main ENDP
@@ -95,7 +113,6 @@ main ENDP
 ; /TEST only: export exact live frame buffer through DOS file services.
 ; CF signals any failed create, write or close.
 saveFrame PROC NEAR
-    mov dx,OFFSET frameName
     xor cx,cx
     mov ah,3Ch
     int 21h
@@ -124,5 +141,12 @@ save_error:
 saveFrame ENDP
 INCLUDE src/graphics.inc
 INCLUDE src/graphics_tests.inc
-INCLUDE src/graphics_demo.inc
+INCLUDE src/map.inc
+INCLUDE src/economy.inc
+INCLUDE src/enemies.inc
+INCLUDE src/defenses.inc
+INCLUDE src/game_state.inc
+INCLUDE src/input.inc
+INCLUDE src/ui.inc
+INCLUDE src/core_tests.inc
 END main
