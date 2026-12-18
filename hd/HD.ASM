@@ -83,6 +83,13 @@ py dw 0
 vx dw 0
 vy dw 0
 countdown dw 0
+haloRadius dw 0
+haloInk db 0
+; Unit circle, signed offsets scaled by 32.
+circleX db 32,31,30,27,23,18,12,6,0,-6,-12,-18,-23,-27,-30,-31
+ db -32,-31,-30,-27,-23,-18,-12,-6,0,6,12,18,23,27,30,31
+circleY db 0,6,12,18,23,27,30,31,32,31,30,27,23,18,12,6
+ db 0,-6,-12,-18,-23,-27,-30,-31,-32,-31,-30,-27,-23,-18,-12,-6
 ; Each uninitialized segment is smaller than 64K.
 .fardata? band0
 pixels0 db 61440 dup(?)
@@ -876,6 +883,19 @@ bmNext:
  test cx,8
  jnz bmSkip
 bmSolid:
+ cmp bl,2
+ jne bmColor
+ push bx
+ dec ax
+ dec dx
+ mov bl,17
+ mov cx,4
+ mov bp,4
+ call fillBox
+ inc ax
+ inc dx
+ pop bx
+bmColor:
  mov bl,colors[bx-1]
  mov cx,2
  mov bp,2
@@ -885,6 +905,53 @@ bmSkip:
  jnz bmNext
  ret
 beam endp
+
+; Animated radial pulse for sensors and decoys, clipped to the board.
+halo proc near
+ push si
+ mov ax,ticks
+ and ax,15
+ add ax,18
+ mov haloRadius,ax
+ xor bx,bx
+ mov bl,towerType[di]
+ mov al,colors[bx-1]
+ mov haloInk,al
+ xor si,si
+hlPoint:
+ mov al,circleX[si]
+ cbw
+ imul haloRadius
+ mov cl,5
+ sar ax,cl
+ add ax,tx
+ add ax,15
+ cmp ax,638
+ ja hlNext
+ push ax
+ mov al,circleY[si]
+ cbw
+ imul haloRadius
+ sar ax,cl
+ add ax,ty
+ add ax,15
+ mov dx,ax
+ pop ax
+ cmp dx,80
+ jb hlNext
+ cmp dx,398
+ ja hlNext
+ mov bl,haloInk
+ mov bp,2
+ mov cx,2
+ call fillBox
+hlNext:
+ inc si
+ cmp si,32
+ jb hlPoint
+ pop si
+ ret
+halo endp
 
 draw proc near
  xor bx,bx
@@ -959,6 +1026,10 @@ drVert:
 drGate:
  call fillBox
 drFire:
+ cmp towerType[di],4
+ jb drHit
+ call halo
+drHit:
  cmp flash[di],0
  je drNextTower
  call beam
@@ -1236,6 +1307,7 @@ keyDone:
 keyInput endp
 .data
 scanCode db 0
+capBeam db 'BEAM.RAW',0
 capBuild db 'BUILD.RAW',0
 capAction db 'ACTION.RAW',0
 capBoss db 'BOSS.RAW',0
@@ -1326,6 +1398,12 @@ selfTest proc near
  call keyInput
 stWave:
  call stepGame
+ cmp ticks,26
+ jne stLater
+ call draw
+ mov dx,offset capBeam
+ call capture
+stLater:
  cmp ticks,150
  jne stExtra
  call draw
@@ -1396,7 +1474,15 @@ poll:
  xor ah,ah
  int 16h
  mov scanCode,ah
+ mov bl,playState
+ push bx
  call keyInput
+ pop bx
+ cmp playState,1
+ jne keyPaint
+ cmp bl,1
+ jne paint
+keyPaint:
  call draw
 timing:
  cmp playState,1
