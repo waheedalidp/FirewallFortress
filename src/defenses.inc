@@ -33,6 +33,13 @@ cp_type_ok:
     mov al,3
     cmp credits,dx
     jb cp_fail
+    cmp selected,1
+    jne cp_find_slot
+    call findGate
+    jnc cp_find_slot
+    mov al,9
+    jmp cp_fail
+cp_find_slot:
     xor si,si
     mov al,4
 cp_slot:
@@ -68,6 +75,12 @@ deployDefense PROC NEAR
     mov defCell[si],al
     mov defCool[si],0
     mov defLevel[si],1
+    mov defGate[si],0
+    cmp selected,1
+    jne dd_status
+    call findGate
+    mov defGate[si],al
+dd_status:
     mov statusCode,6
     clc
     jmp dd_done
@@ -150,6 +163,12 @@ at_base_range:
     jmp at_next
 at_damage:
     mov dx,defDamage[bx]
+    cmp defType[di],2
+    jne at_check_level
+    cmp enemyType[si],1
+    jne at_check_level
+    add dx,2
+at_check_level:
     cmp defLevel[di],2
     jne at_base_damage
     inc dx

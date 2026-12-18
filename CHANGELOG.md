@@ -32,3 +32,9 @@
 - Build phase before every wave: Space launches; no enemy, HP or score updates while planning. Slower five-tick movement cadence.
 - Green/red placement cursor, range markers on reachable path cells, textual placement feedback, actual target/tower attack flashes, numeric health, BUILD/LIVE indicator.
 - New regression tests compare the complete front and back buffers, assert planning freeze, start/resume, path rejection, attack markers and next-wave preparation.
+
+## v1.2 — Visible, distinct combat
+- Firewall creates a visible directional gate on the nearest eligible blue path cell within three grid cells; crossing actually delays enemies.
+- Antivirus fires a green beam with bonus Virus damage; IPS renders cyan tracer bursts. IDS and Honeypot use purple/orange attack connections.
+- Bounded integer Bresenham renderer in the RAM frame buffer; real attack targets drive visuals.
+- Regression checks verify gate placement and delay, no-gate rejection, bonus damage, tracer/beam pixels and existing playthroughs.

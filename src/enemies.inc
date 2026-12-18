@@ -102,6 +102,7 @@ me_step:
     jmp me_next
 me_delay:
     mov al,typeSpeed[di]
+    call applyGateDelay
     cmp enemySlow[si],0
     je me_normal_delay
     add al,2
