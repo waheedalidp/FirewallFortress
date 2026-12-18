@@ -15,6 +15,11 @@ deployDefense PROC NEAR
     jb dd_fail
     cmp selected,DEF_TYPES
     ja dd_fail
+    cmp enhancedMode,1
+    je dd_type_ok
+    cmp selected,3
+    ja dd_fail
+dd_type_ok:
     call cursorToCell
     xor ah,ah
     mov di,ax
@@ -43,6 +48,7 @@ dd_place:
     mov ax,di
     mov defCell[si],al
     mov defCool[si],0
+    mov defLevel[si],1
     clc
     jmp dd_done
 dd_fail:
@@ -65,6 +71,7 @@ attackEnemies PROC NEAR
     push dx
     push si
     push di
+    call revealEnemies
     xor di,di
 at_def:
     cmp di,DEF_MAX
@@ -84,6 +91,8 @@ at_enemy:
     shl bx,1
     cmp enemyHP[bx],0
     je at_try_next
+    cmp enemyReveal[si],0
+    je at_try_next
     xor bx,bx
     mov bl,enemyPos[si]
     cmp bx,PATH_LEN
@@ -95,9 +104,26 @@ at_enemy:
     mov bl,defType[di]
     dec bx
     shl bx,1
-    cmp ax,defRange[bx]
+    mov cx,defRange[bx]
+    cmp defLevel[di],2
+    jne at_base_range
+    add cx,4
+at_base_range:
+    cmp ax,cx
     ja at_try_next
+    cmp defType[di],5
+    jne at_damage
+    mov al,defLevel[di]
+    mov enemySlow[si],al
+    mov al,BYTE PTR defDelay[bx]
+    mov defCool[di],al
+    jmp at_next
+at_damage:
     mov dx,defDamage[bx]
+    cmp defLevel[di],2
+    jne at_base_damage
+    inc dx
+at_base_damage:
     mov al,BYTE PTR defDelay[bx]
     mov defCool[di],al
     mov bx,si
@@ -128,3 +154,102 @@ at_done:
     pop ax
     ret
 attackEnemies ENDP
+
+; Reveal hidden enemies in every IDS range, independent of firing cooldown.
+revealEnemies PROC NEAR
+    push ax
+    push bx
+    push cx
+    push si
+    push di
+    xor di,di
+re_def:
+    cmp di,DEF_MAX
+    jae re_done
+    cmp defType[di],4
+    jne re_next_def
+    xor si,si
+re_enemy:
+    cmp si,ENEMY_MAX
+    jae re_next_def
+    cmp enemyReveal[si],0
+    jne re_next_enemy
+    mov bx,si
+    shl bx,1
+    cmp enemyHP[bx],0
+    je re_next_enemy
+    xor bx,bx
+    mov bl,enemyPos[si]
+    cmp bx,PATH_LEN
+    jae re_next_enemy
+    mov ah,pathCells[bx]
+    mov al,defCell[di]
+    call cellDist2
+    mov cx,25
+    cmp defLevel[di],2
+    jne re_range
+    add cx,4
+re_range:
+    cmp ax,cx
+    ja re_next_enemy
+    mov enemyReveal[si],1
+re_next_enemy:
+    inc si
+    jmp re_enemy
+re_next_def:
+    inc di
+    jmp re_def
+re_done:
+    pop di
+    pop si
+    pop cx
+    pop bx
+    pop ax
+    ret
+revealEnemies ENDP
+
+; Upgrade one placed tower from level 1 to 2, cost 75 credits.
+upgradeDefense PROC NEAR
+    push ax
+    push bx
+    push si
+    cmp enhancedMode,1
+    jne ud_fail
+    cmp credits,75
+    jb ud_fail
+    cmp cursorX,20
+    jae ud_fail
+    cmp cursorY,10
+    jae ud_fail
+    call cursorToCell
+    xor ah,ah
+    mov bx,ax
+    cmp board[bx],0
+    je ud_fail
+    cmp board[bx],0FFh
+    je ud_fail
+    xor si,si
+ud_find:
+    cmp si,DEF_MAX
+    jae ud_fail
+    cmp defType[si],0
+    je ud_next
+    cmp defCell[si],al
+    jne ud_next
+    cmp defLevel[si],1
+    jne ud_fail
+    sub credits,75
+    mov defLevel[si],2
+    clc
+    jmp ud_done
+ud_next:
+    inc si
+    jmp ud_find
+ud_fail:
+    stc
+ud_done:
+    pop si
+    pop bx
+    pop ax
+    ret
+upgradeDefense ENDP

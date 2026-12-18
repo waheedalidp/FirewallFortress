@@ -1,4 +1,4 @@
-; Firewall Fortress - Phases 04-11 playable core.
+; Firewall Fortress - Phase 12 enhanced and core gameplay.
 ; COAL Lab CS 226L. Group names/roll numbers to be supplied.
 .8086
 .MODEL SMALL
@@ -9,7 +9,7 @@ INCLUDE include/game_constants.inc
 .DATA
     testFlag DB 0
     exitMsg DB 'Firewall Fortress closed.',13,10,24h
-    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'$'
+    passMsg DB 'FF_SMOKE_OK',13,10,'FF_GFX_OK',13,10,'FF_CORE_OK',13,10,'FF_ADV_OK',13,10,'$'
     failMsg DB 'FF_SMOKE_FAIL STEP ','$'
     testText DB 'A',0
 INCLUDE src/game_data.inc
@@ -59,6 +59,8 @@ mode_start:
     cmp testFlag,1
     jne interactive
     call testCore
+    jc failed
+    call testAdvanced
     jc failed
     jmp success_exit
 interactive:
@@ -149,4 +151,5 @@ INCLUDE src/game_state.inc
 INCLUDE src/input.inc
 INCLUDE src/ui.inc
 INCLUDE src/core_tests.inc
+INCLUDE src/advanced_tests.inc
 END main

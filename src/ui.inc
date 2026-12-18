@@ -123,6 +123,13 @@ drawMenu PROC NEAR
     mov bl,C_ORANGE
     call drawLarge
     FF_TEXT 88,75,tagLine,C_WHITE
+    cmp enhancedMode,1
+    jne dm_core_mode
+    FF_TEXT 91,84,modeAdvanced,C_GREEN
+    jmp dm_mode_done
+dm_core_mode:
+    FF_TEXT 100,84,modeCore,C_GRAY
+dm_mode_done:
     FF_RECT 86,92,148,62,C_NAVY
     mov al,menuChoice
     cmp al,0
@@ -170,8 +177,10 @@ drawHelp PROC NEAR
     FF_SPRITE 244,154,spriteFirewall
     FF_SPRITE 258,154,spriteAntivirus
     FF_SPRITE 272,154,spriteIPS
+    FF_TEXT 8,166,helpAdvanced,C_GREEN
     FF_RECT 0,178,320,22,C_NAVY
-    FF_TEXT 100,185,helpBack,C_CYAN
+    FF_TEXT 8,181,helpUpgrade,C_YELLOW
+    FF_TEXT 100,191,helpBack,C_CYAN
     ret
 drawHelp ENDP
 
@@ -240,9 +249,26 @@ dg_def_av:
     mov si,OFFSET spriteAntivirus
     jmp dg_def_sprite
 dg_def_ips:
+    cmp defType[di],3
+    jne dg_def_ids
     mov si,OFFSET spriteIPS
+    jmp dg_def_sprite
+dg_def_ids:
+    cmp defType[di],4
+    jne dg_def_honey
+    mov si,OFFSET spriteIDS
+    jmp dg_def_sprite
+dg_def_honey:
+    mov si,OFFSET spriteHoney
 dg_def_sprite:
     call gfxSprite8
+    cmp defLevel[di],2
+    jne dg_def_next
+    sub dx,2
+    mov cx,8
+    mov si,1
+    mov bl,C_YELLOW
+    call gfxFillRect
 dg_def_next:
     inc di
     jmp dg_def
@@ -254,6 +280,8 @@ dg_enemy:
     mov bx,di
     shl bx,1
     cmp enemyHP[bx],0
+    je dg_enemy_next
+    cmp enemyReveal[di],0
     je dg_enemy_next
     xor bx,bx
     mov bl,enemyPos[di]
@@ -273,7 +301,17 @@ dg_enemy_worm:
     mov si,OFFSET spriteWorm
     jmp dg_enemy_sprite
 dg_enemy_trojan:
+    cmp enemyType[di],3
+    jne dg_enemy_spy
     mov si,OFFSET spriteTrojan
+    jmp dg_enemy_sprite
+dg_enemy_spy:
+    cmp enemyType[di],4
+    jne dg_enemy_boss
+    mov si,OFFSET spriteSpy
+    jmp dg_enemy_sprite
+dg_enemy_boss:
+    mov si,OFFSET spriteBoss
 dg_enemy_sprite:
     call gfxSprite8
     sub dx,2
@@ -349,6 +387,11 @@ dg_server:
     ; Selected slot highlight.
     FF_RECT 0,176,320,24,C_NAVY
     FF_RECT 0,176,320,1,C_CYAN
+    cmp enhancedMode,1
+    jne dg_core_slots
+    call drawAdvancedSlots
+    ret
+dg_core_slots:
     FF_RECT 2,178,104,12,C_GRID
     FF_RECT 108,178,104,12,C_GRID
     FF_RECT 214,178,104,12,C_GRID
@@ -420,3 +463,29 @@ dr_final_score:
 dr_done:
     ret
 drawState ENDP
+
+drawAdvancedSlots PROC NEAR
+    FF_RECT 1,178,62,12,C_GRID
+    FF_RECT 65,178,62,12,C_GRID
+    FF_RECT 129,178,62,12,C_GRID
+    FF_RECT 193,178,62,12,C_GRID
+    FF_RECT 257,178,62,12,C_GRID
+    xor ax,ax
+    mov al,selected
+    dec ax
+    mov cl,6
+    shl ax,cl
+    inc ax
+    mov dx,178
+    mov cx,62
+    mov si,1
+    mov bl,C_YELLOW
+    call gfxFillRect
+    FF_TEXT 3,181,aFW,C_YELLOW
+    FF_TEXT 67,181,aAV,C_GREEN
+    FF_TEXT 131,181,aIPS,C_CYAN
+    FF_TEXT 195,181,aIDS,C_PURPLE
+    FF_TEXT 259,181,aHoney,C_ORANGE
+    FF_TEXT 4,192,aFooter,C_GRAY
+    ret
+drawAdvancedSlots ENDP
