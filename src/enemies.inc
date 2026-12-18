@@ -55,7 +55,9 @@ sp_assigned:
     mov enemyReveal[si],0
 sp_visible:
     mov enemySlow[si],0
+    mov hitLife[si],0
     mov enemyPos[si],0
+    mov lastEnemyPos[si],0
     mov enemyWait[si],1
     dec remaining
     inc spawned
@@ -83,6 +85,8 @@ me_loop:
     shl bx,1
     cmp enemyHP[bx],0
     je me_next
+    mov al,enemyPos[si]
+    mov lastEnemyPos[si],al
     cmp enemyWait[si],0
     je me_step
     dec enemyWait[si]
@@ -92,6 +96,8 @@ me_step:
     mov al,enemyType[si]
     dec ax
     mov di,ax
+    mov al,enemyPos[si]
+    mov lastEnemyPos[si],al
     inc enemyPos[si]
     cmp enemyPos[si],PATH_LEN-1
     jb me_delay

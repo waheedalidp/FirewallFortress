@@ -199,60 +199,9 @@ drawHelp PROC NEAR
 drawHelp ENDP
 
 drawGame PROC NEAR
-    mov bl,C_BG
-    call gfxClear
+    call drawBackdrop
     call checkPlacement
     mov previewResult,al
-    ; 20 by 10 board, actual route array, not a painted preview.
-    mov bp,16
-dg_v:
-    mov ax,bp
-    mov dx,16
-    mov cx,1
-    mov si,160
-    mov bl,C_GRID
-    call gfxFillRect
-    add bp,16
-    cmp bp,320
-    jb dg_v
-    mov bp,32
-dg_h:
-    xor ax,ax
-    mov dx,bp
-    mov cx,320
-    mov si,1
-    mov bl,C_GRID
-    call gfxFillRect
-    add bp,16
-    cmp bp,176
-    jb dg_h
-    xor di,di
-dg_path:
-    cmp di,PATH_LEN
-    jae dg_def_begin
-    mov al,pathCells[di]
-    call cellToPixel
-    mov cx,16
-    mov si,16
-    mov bl,C_PATH
-    call gfxFillRect
-    add ax,6
-    add dx,6
-    mov cx,4
-    mov si,4
-    mov bl,C_PATH_EDGE
-    mov bx,di
-    and bx,1
-    cmp bl,0
-    jne dg_path_dim
-    mov bl,C_CYAN
-    jmp dg_path_paint
-dg_path_dim:
-    mov bl,C_PATH_EDGE
-dg_path_paint:
-    call gfxFillRect
-    inc di
-    jmp dg_path
 dg_def_begin:
     call drawRangePreview
     call drawAllGates
@@ -264,39 +213,51 @@ dg_def:
     je dg_def_next
     mov al,defCell[di]
     call cellToPixel
-    add ax,4
-    add dx,4
+    add ax,2
+    add dx,2
     cmp defType[di],1
     jne dg_def_av
-    mov si,OFFSET spriteFirewall
+    mov si,OFFSET ArtFirewall
     jmp dg_def_sprite
 dg_def_av:
     cmp defType[di],2
     jne dg_def_ips
-    mov si,OFFSET spriteAntivirus
+    mov si,OFFSET ArtAV
     jmp dg_def_sprite
 dg_def_ips:
     cmp defType[di],3
     jne dg_def_ids
-    mov si,OFFSET spriteIPS
+    mov si,OFFSET ArtIPS
     jmp dg_def_sprite
 dg_def_ids:
     cmp defType[di],4
     jne dg_def_honey
-    mov si,OFFSET spriteIDS
+    mov si,OFFSET ArtIDS
     jmp dg_def_sprite
 dg_def_honey:
-    mov si,OFFSET spriteHoney
+    mov si,OFFSET ArtHoney
 dg_def_sprite:
-    call gfxSprite8
+    mov cx,12
+    call artBlit
+    cmp placedLife[di],0
+    je dg_shot_check
+    push dx
+    sub dx,1
+    mov cx,12
+    mov si,1
+    mov bl,C_CYAN
+    call gfxFillRect
+    add dx,13
+    call gfxFillRect
+    pop dx
+dg_shot_check:
     cmp defFlash[di],0
     je dg_no_flash
     push ax
     push dx
     ; Actual-target beam/tracer followed by muzzle and impact sparks.
-    call drawAttackRay
-    sub ax,2
-    sub dx,2
+    add ax,5
+    add dx,5
     mov cx,3
     mov si,3
     mov bl,C_YELLOW
@@ -315,7 +276,7 @@ dg_no_flash:
     cmp defLevel[di],2
     jne dg_def_next
     sub dx,2
-    mov cx,8
+    mov cx,12
     mov si,1
     mov bl,C_YELLOW
     call gfxFillRect
@@ -337,54 +298,72 @@ dg_enemy:
     mov bl,enemyPos[di]
     cmp bx,PATH_LEN
     jae dg_enemy_next
-    mov al,pathCells[bx]
-    call cellToPixel
-    add ax,4
-    add dx,4
+    mov si,di
+    call enemyVisualPixel
+    add ax,2
+    add dx,2
     cmp enemyType[di],1
     jne dg_enemy_worm
-    mov si,OFFSET spriteVirus
+    mov si,OFFSET ArtVirus
     jmp dg_enemy_sprite
 dg_enemy_worm:
     cmp enemyType[di],2
     jne dg_enemy_trojan
-    mov si,OFFSET spriteWorm
+    mov si,OFFSET ArtWorm
     jmp dg_enemy_sprite
 dg_enemy_trojan:
     cmp enemyType[di],3
     jne dg_enemy_spy
-    mov si,OFFSET spriteTrojan
+    mov si,OFFSET ArtTrojan
     jmp dg_enemy_sprite
 dg_enemy_spy:
     cmp enemyType[di],4
     jne dg_enemy_boss
-    mov si,OFFSET spriteSpy
+    mov si,OFFSET ArtSpy
     jmp dg_enemy_sprite
 dg_enemy_boss:
-    mov si,OFFSET spriteBoss
+    mov si,OFFSET ArtBoss
 dg_enemy_sprite:
-    call gfxSprite8
+    mov cx,12
+    call artBlit
+    mov cx,12
+    mov si,2
     sub dx,2
-    mov cx,8
-    mov si,1
     mov bl,C_DARKRED
     call gfxFillRect
-    mov bx,di
-    shl bx,1
-    mov cx,enemyHP[bx]
-    cmp cx,8
-    jbe dg_enemy_bar
-    mov cx,8
-dg_enemy_bar:
+    call enemyBarWidth
     mov bl,C_GREEN
+    cmp cx,4
+    ja dg_enemy_bar
+    mov bl,C_YELLOW
+    cmp cx,2
+    ja dg_enemy_bar
+    mov bl,C_RED
+dg_enemy_bar:
     call gfxFillRect
+    call drawHitValue
 dg_enemy_next:
     inc di
     jmp dg_enemy
 dg_server:
-    FF_RECT 305,65,14,14,C_DARKGREEN
-    FF_RECT 307,67,10,3,C_GREEN
-    FF_RECT 307,72,10,3,C_GREEN
+    xor di,di
+dg_ray_loop:
+    cmp di,DEF_MAX
+    jae dg_ray_end
+    cmp defFlash[di],0
+    je dg_ray_next
+    call drawAttackRay
+dg_ray_next:
+    inc di
+    jmp dg_ray_loop
+dg_ray_end:
+    FF_RECT 305,65,14,14,18
+    mov ax,306
+    mov dx,66
+    mov si,OFFSET ArtServer
+    mov cx,12
+    call artBlit
+    call drawRewards
     ; Green cursor means affordable free cell; red means blocked or unavailable.
     call cursorToCell
     call cellToPixel
@@ -409,6 +388,9 @@ dg_cursor_color:
     ; HUD and actual state values.
     FF_RECT 0,0,320,15,C_NAVY
     FF_RECT 0,15,320,1,C_CYAN
+    FF_RECT 75,2,1,12,18
+    FF_RECT 151,2,1,12,18
+    FF_RECT 230,2,1,12,18
     FF_TEXT 3,4,hudScore,C_CYAN
     mov ax,score
     mov cx,37
@@ -426,10 +408,12 @@ dg_cursor_color:
     mov bl,C_GREEN
     call gfxFillRect
     mov ax,serverHP
-    mov cx,108
+    call formatWord
+    mov ax,115
     mov dx,4
+    mov si,OFFSET numberBuf+2
     mov bl,C_WHITE
-    call drawValue
+    call gfxText
     FF_TEXT 154,4,hudWave,C_CYAN
     mov bh,wave
     add bh,'0'
@@ -575,6 +559,7 @@ drawRangePreview PROC NEAR
     jne rp_done
     cmp previewResult,0
     jne rp_done
+    call drawRangeCircle
     push bp
     push di
     push bx

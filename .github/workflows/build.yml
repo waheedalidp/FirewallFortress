@@ -33,7 +33,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: firewall-fortress-v1.2
+          name: firewall-fortress-v1.3
           path: |
             build/FORTRESS.EXE
             build/FORTRESS.LST

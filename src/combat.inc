@@ -148,8 +148,27 @@ drawAttackRay PROC NEAR
     push si
     cmp defType[di],1
     je dar_done
+    xor bx,bx
+    mov bl,shotEnemy[di]
+    cmp bx,ENEMY_MAX
+    jae dar_cell
+    mov si,bx
+    shl bx,1
+    cmp enemyHP[bx],0
+    je dar_cell
+    xor bx,bx
+    mov bl,enemyPos[si]
+    cmp bx,PATH_LEN
+    jae dar_cell
+    mov al,pathCells[bx]
+    cmp al,defTarget[di]
+    jne dar_cell
+    call enemyVisualPixel
+    jmp dar_pixel
+dar_cell:
     mov al,defTarget[di]
     call cellToPixel
+dar_pixel:
     add ax,8
     add dx,8
     mov cx,ax
@@ -233,6 +252,11 @@ gl_pos_y:
     mov ax,SEG frameBuffer
     mov es,ax
     mov lineCount,0
+    cmp testFlag,1
+    je gl_loop
+    mov al,visualPhase
+    shl al,1
+    mov lineCount,al
 gl_loop:
     cmp lineStyle,0
     je gl_pixel

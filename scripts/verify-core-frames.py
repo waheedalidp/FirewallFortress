@@ -4,33 +4,35 @@ import re, struct, sys, zlib
 directory, prefix = Path(sys.argv[1]),sys.argv[2]
 source=Path("assets/palette.inc").read_text()
 values=[int(n) for row in source.splitlines() if re.search(r"\bDB\b",row) for n in re.findall(r"\d+",row.split("DB",1)[1])]
-assert len(values)==48
-palette=[bytes(round(c*255/63) for c in values[i:i+3]) for i in range(0,48,3)]
+assert len(values)==66
+palette=[bytes(round(c*255/63) for c in values[i:i+3]) for i in range(0,len(values),3)]
 def chunk(tag,data):
     return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
 landmarks={
   "TITLE": [(0,0,6),(160,10,5),(86,92,4),(90,96,1)],
   "HELP": [(0,0,4),(0,178,4)],
-  "FRAME": [(0,0,4),(0,15,6),(0,32,2),(307,67,9),(180,81,0),(144,80,9),(0,176,6)],
+  "FRAME": [(0,0,4),(0,15,6),(0,32,18),(305,65,18),(0,176,6)],
   "PAUSE": [(78,77,6),(79,78,4)],
   "LOSE": [(62,53,10),(63,54,4),(97,4,15)],
   "WIN": [(62,53,9),(63,54,4)],
-  "ADV": [(257,178,11),(195,180,1),(52,50,11)],
-  "BOSS": [(1,178,11),(4,36,10),(307,67,9)],
-  "PULSE": [(38,38,6),(54,38,3),(0,15,6)],
+  "ADV": [(257,178,11),(195,180,1)],
+  "BOSS": [(1,178,11),(305,65,18)],
+  "PULSE": [(0,15,6)],
   "PREP": [(16,16,9),(11,43,11),(0,176,6)],
   "BLOCK": [(0,32,10),(0,176,6)],
-  "SHOT": [(18,18,11),(28,36,12),(0,176,6)],
+  "SHOT": [(28,36,12),(0,176,6)],
   "GATE": [(23,34,12),(23,45,12),(0,176,6)],
   "LASER": [(40,30,9),(0,176,6)],
-  "TRACER": [(56,32,6),(0,176,6)]
+  "TRACER": [(56,32,6),(0,176,6)],
+  "VISUAL": [(34,32,9),(38,32,9),(39,32,15),(45,32,15)],
+  "REWARD": [(34,25,9),(0,176,6)]
 }
 seen=set()
 for name,points in landmarks.items():
     p=next((x for x in directory.iterdir() if x.name.upper()==name+".RAW"),None)
     assert p is not None,name
     data=p.read_bytes()
-    assert len(data)==64000 and max(data)<16,name
+    assert len(data)==64000 and max(data)<len(palette),name
     assert data not in seen, "identical screen "+name
     seen.add(data)
     for x,y,color in points:

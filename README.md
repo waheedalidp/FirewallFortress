@@ -31,3 +31,6 @@ Development milestones are integrated through tested PRs. Optional features must
 See [user guide](docs/final/user-guide.md), [report](docs/final/report.md), [demo guide](docs/final/demo.md), [viva guide](docs/final/viva.md) and [verification](docs/final/verification.md). Download the executable and evidence from the successful Actions artifact. Group members must enter their own names and roll numbers before submission. Do not distribute the toolchain.
 
 V1.1 uses a separate RAM frame buffer; at very low emulator cycles increase DOSBox speed for smoother presentation (the simulation still uses BIOS ticks).
+
+## v1.3 circuit-board visuals
+Original 12x12 pixel sprites, beveled directional road, cached circuitry, true fractional health bars, interpolated enemy motion, moving tracer patterns, placement highlights, credit pops and selected range outline. Normal combat and wave balance remain unchanged.

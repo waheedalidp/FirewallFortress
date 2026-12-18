@@ -19,7 +19,7 @@ gfxPaletteLoad PROC NEAR
     out dx,al
     inc dx
     mov si,OFFSET gfxPalette
-    mov cx,48
+    mov cx,66
     cld
 gp_loop:
     lodsb
@@ -216,8 +216,13 @@ glyph_slash:
     jmp glyph_index
 glyph_dash:
     cmp cl,'-'
-    jne glyph_blank
+    jne glyph_plus
     mov cl,39
+    jmp glyph_index
+glyph_plus:
+    cmp cl,'+'
+    jne glyph_blank
+    mov cl,40
     jmp glyph_index
 glyph_blank:
     mov cl,36

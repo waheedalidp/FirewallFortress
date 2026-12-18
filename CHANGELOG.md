@@ -1,3 +1,8 @@
+# v1.3 visual overhaul
+- Original circuit-board visuals and 12x12 artwork.
+- Proportional HP bars, visual-only movement interpolation, animated tracers, reward pops and placement/range highlights.
+- Retains Core and Enhanced rules.
+
 # Changelog
 
 ## Unreleased — Phase 01

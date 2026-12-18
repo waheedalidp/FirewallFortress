@@ -14,6 +14,7 @@ resetGame PROC NEAR
     xor al,al
     cld
     rep stosb
+    mov visualPhase,4
     mov serverHP,START_HP
     mov credits,START_CREDITS
     mov wave,1
@@ -82,6 +83,7 @@ resetTimer PROC NEAR
     xor ah,ah
     int 1Ah
     mov lastTickLow,dx
+    mov visualClock,dx
     mov lastTickHigh,cx
     pop dx
     pop cx
@@ -108,6 +110,7 @@ tickDue PROC NEAR
     cmp ax,TICK_INTERVAL
     jb td_no
     mov lastTickLow,dx
+    mov visualClock,dx
     mov lastTickHigh,cx
     stc
     jmp td_done
@@ -131,6 +134,7 @@ updateGame PROC NEAR
     cmp preparing,1
     je ug_done
     xor animationFrame,1
+    call ageEffects
     cmp serverHP,0
     je ug_loss
     cmp spawnDelay,0
