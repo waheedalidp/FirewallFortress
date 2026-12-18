@@ -15,9 +15,10 @@ scoreBack DB STATE_MENU
 leaderFile DB 'FFRANK.DAT',0
 leaderTest DB 'FFRTST.DAT',0
 leaderPath DW OFFSET leaderFile
-leaderSignature DW 5234h
+leaderSignature DW 5235h
 leaderRows DB RANK_COUNT*RANK_SIZE DUP(0)
 leaderLow DW 6 DUP(0)
+leaderHigh DW 6 DUP(0)
 leaderEnd LABEL BYTE
 leaderExtra DB 0
 lastTickLow DW 0
@@ -364,5 +365,13 @@ encyNote DB 'SIMULATED BEHAVIOR - EDUCATIONAL GAME',0
 rowY DW 0
 
 rankGlyphText DB 'F',0
-testBuildList DB 2,2,2,45,2,65,3,87,3,67,3,107,3,92,3,94,3,112,3,114,3,132,3,134,3,152,3,154,3,174,3,151,3,155,3,72,3,54,3,55,3,56,3,57,3,58,3,59,3,95,3,96,3,97,3,98,3,99,3,9,3,10,3,11,3,12,3,13,3,14,3,15,3,16,3,17,3,18,0
+testBuildList LABEL BYTE
+ DB 2,2,2,45,2,65,3,87,3,67,3,107,3,92,3,94,3,112,3,114
+ DB 3,132,3,134,3,152,3,154,3,174,3,151,3,155,3,72,3,54,3,55
+ DB 3,56,3,57,3,58,3,59,3,95,3,96,3,97,3,98,3,99,3,9
+ DB 3,10,3,11,3,12,3,13,3,14,3,15,3,16,3,17,3,18,0
 testIDSList DB 4,45,4,64,4,92,4,154,0
+
+rankHigh DB 'BEST',0
+resultRankTitle DB 'PERFORMANCE',0
+resultPB DB 'BEST',0

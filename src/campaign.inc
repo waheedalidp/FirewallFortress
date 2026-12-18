@@ -148,10 +148,10 @@ computeRating PROC NEAR
     mov rankLetter,'F'
     cmp state,STATE_WIN
     jne crt_done
-    mov bx,8000
+    mov bx,11700
     cmp enhancedMode,1
     jne crt_score
-    mov bx,10500
+    mov bx,13250
 crt_score:
     mov ax,score
     cmp ax,bx

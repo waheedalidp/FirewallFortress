@@ -17,7 +17,7 @@ Each cleared wave gives 100 CR + 200 pts; perfect defense adds 50 CR +100 pts.
 Combos add 50 score every 3 consecutive kills; leaks reset combo.
 Boss 500 HP Normal; 400 Easy / 650 Hard. It adds 3 reinforcements at half HP,
 has periodic armor, and must not reach the server.
-Rating: score 40% (benchmarks Core 8000/Enhanced 10500), time 35% (240s target),
+Rating: score 40% (benchmarks Core 11700/Enhanced 13250), time 35% (240s target),
 HP 25%. Letter rank and leaderboard sort use rating, score, time and HP.
 Six local top-five categories. Victory only; defeat is F. FFRANK.DAT saves totals.
 Planning and combat count toward time; pause excluded.

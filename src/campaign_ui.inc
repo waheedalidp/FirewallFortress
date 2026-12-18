@@ -219,6 +219,12 @@ dlb_low:
     mov dx,160
     mov bl,C_WHITE
     call drawValue
+    FF_TEXT 205,160,rankHigh,C_GRAY
+    call categoryBest
+    mov cx,245
+    mov dx,160
+    mov bl,C_YELLOW
+    call drawValue
     cmp scoreBack,STATE_MENU
     jne dlb_result
     FF_TEXT 14,177,rankBack,C_CYAN
@@ -243,6 +249,10 @@ dres_header:
     FF_RECT 15,32,96,88,18
     FF_RECT 17,34,92,84,C_NAVY
     FF_TEXT 44,38,resultRank,C_YELLOW
+    mov ax,23
+    mov dx,57
+    mov si,OFFSET ArtServer
+    call drawBossSprite
     mov al,rankLetter
     mov rankGlyphText,al
     mov ax,57
@@ -342,8 +352,16 @@ dres_stats:
     mov bl,C_WHITE
     call drawValue
     cmp resultBest,1
-    jne dres_types
+    jne dres_oldbest
     FF_TEXT 165,147,resultBestText,C_YELLOW
+    jmp dres_types
+dres_oldbest:
+    FF_TEXT 165,147,resultPB,C_GRAY
+    call categoryBest
+    mov cx,245
+    mov dx,147
+    mov bl,C_WHITE
+    call drawValue
 dres_types:
     xor di,di
 dres_type_loop:

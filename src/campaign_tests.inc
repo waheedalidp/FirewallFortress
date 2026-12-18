@@ -139,7 +139,7 @@ testCampaign PROC NEAR
     mov difficulty,0
     call resetGame
     mov state,STATE_WIN
-    mov score,8000
+    mov score,11700
     mov elapsedSeconds,240
     mov serverHP,100
     mov playerName[0],'A'
@@ -151,7 +151,7 @@ testCampaign PROC NEAR
     jne tca_fail
     cmp leaderPosition,1
     jne tca_fail
-    mov score,7000
+    mov score,10238
     mov elapsedSeconds,300
     mov serverHP,80
     mov playerName[0],'B'
@@ -168,7 +168,7 @@ testCampaign PROC NEAR
     jne tca_fail
     mov enhancedMode,1
     mov difficulty,2
-    mov score,10500
+    mov score,13250
     mov playerName[0],'C'
     call finishMatch
     cmp leaderPosition,1

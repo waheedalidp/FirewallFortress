@@ -55,7 +55,7 @@ loadLeaderboard PROC NEAR
     jne ll_invalid_close
     mov ah,3Eh
     int 21h
-    cmp leaderSignature,5234h
+    cmp leaderSignature,5235h
     jne ll_invalid
     xor si,si
 ll_validate:
@@ -85,14 +85,14 @@ ll_invalid_close:
     mov ah,3Eh
     int 21h
 ll_invalid:
-    mov leaderSignature,5234h
+    mov leaderSignature,5235h
     call clearLeaderboard
 ll_done:
     ret
 loadLeaderboard ENDP
 
 saveLeaderboard PROC NEAR
-    mov leaderSignature,5234h
+    mov leaderSignature,5235h
     mov dx,leaderPath
     xor cx,cx
     mov ah,3Ch
@@ -120,23 +120,10 @@ saveLeaderboard ENDP
 ; Highest recorded score in current category (even if rank is not first).
 categoryBest PROC NEAR
     push bx
-    push cx
-    push si
-    call boardOffset
-    mov si,bx
-    xor ax,ax
-    mov cx,5
-cbest_loop:
-    cmp leaderRows[si+9],0
-    je cbest_next
-    cmp ax,WORD PTR leaderRows[si+10]
-    jae cbest_next
-    mov ax,WORD PTR leaderRows[si+10]
-cbest_next:
-    add si,RANK_SIZE
-    loop cbest_loop
-    pop si
-    pop cx
+    call boardIndex
+    mov bx,ax
+    shl bx,1
+    mov ax,leaderHigh[bx]
     pop bx
     ret
 categoryBest ENDP
@@ -173,6 +160,10 @@ insertResult PROC NEAR
     mov di,ax
     shl di,1
     mov ax,score
+    cmp ax,leaderHigh[di]
+    jbe ir_high_done
+    mov leaderHigh[di],ax
+ir_high_done:
     cmp leaderLow[di],0
     je ir_low
     cmp ax,leaderLow[di]
