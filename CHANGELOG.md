@@ -26,3 +26,9 @@
 - Add independent persistent best scores, optional nonblocking PC speaker cues and animated route markers.
 - Verify isolated file round-trip, invalid data, speaker gate and timing, pause and restart, defense-pool and score boundaries, and live keyboard navigation.
 - Package source, executable, final guides and actual VGA captures. Course-specific MASM/TASM check remains a physical-lab acceptance item.
+
+## v1.1 — Local gameplay feedback
+- Compose full 320x200 frames offscreen in a dedicated far segment. Publish only complete frames with bounded VGA retrace synchronization.
+- Build phase before every wave: Space launches; no enemy, HP or score updates while planning. Slower five-tick movement cadence.
+- Green/red placement cursor, range markers on reachable path cells, textual placement feedback, actual target/tower attack flashes, numeric health, BUILD/LIVE indicator.
+- New regression tests compare the complete front and back buffers, assert planning freeze, start/resume, path rejection, attack markers and next-wave preparation.

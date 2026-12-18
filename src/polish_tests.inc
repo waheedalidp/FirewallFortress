@@ -52,6 +52,7 @@ testPolish PROC NEAR
 
     ; Speaker starts and is disabled by M, pause, and timed service.
     mov BYTE PTR testStep+1,'1'
+    call launchWave
     mov soundEnabled,1
     mov ax,1500
     call speakerStart

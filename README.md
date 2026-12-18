@@ -11,7 +11,7 @@ An original cybersecurity-themed tower-defense mini-game for Air University Kara
 - Enhanced mode: IDS, Honeypot, Spyware, Ransomware boss and one upgrade per tower. Nonblocking PC speaker cues (M toggles), animated route, separate saved high scores for Core and Enhanced modes.
 
 ## Status
-Version 1.0 — Core and Enhanced modes. E toggles mode at the title menu, M toggles sound. FORTRESS.EXE starts the game menu. /TEST exercises both five-wave playthroughs, persistence, speaker control and captures nine real VGA screens. CI also drives actual keyboard navigation in DOSBox. Build status is determined by CI. Do not substitute Irvine32 or a high-level engine.
+Version 1.1 — Core and Enhanced modes. E toggles mode at the title menu, M toggles sound. Place towers during BUILD time and press Space to launch each wave. FORTRESS.EXE starts the game menu. /TEST exercises both five-wave playthroughs, persistence, speaker control and captures nine real VGA screens. CI also drives actual keyboard navigation in DOSBox. Build status is determined by CI. Do not substitute Irvine32 or a high-level engine.
 
 ## Repository
 | Location | Purpose |
@@ -29,3 +29,5 @@ Development milestones are integrated through tested PRs. Optional features must
 
 ## Final delivery
 See [user guide](docs/final/user-guide.md), [report](docs/final/report.md), [demo guide](docs/final/demo.md), [viva guide](docs/final/viva.md) and [verification](docs/final/verification.md). Download the executable and evidence from the successful Actions artifact. Group members must enter their own names and roll numbers before submission. Do not distribute the toolchain.
+
+V1.1 uses a separate RAM frame buffer; at very low emulator cycles increase DOSBox speed for smoother presentation (the simulation still uses BIOS ticks).

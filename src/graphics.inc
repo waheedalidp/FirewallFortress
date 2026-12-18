@@ -38,7 +38,7 @@ gfxClear PROC NEAR
     push cx
     push di
     push es
-    mov ax,0A000h
+    mov ax,SEG frameBuffer
     mov es,ax
     xor di,di
     mov al,bl
@@ -68,7 +68,7 @@ gfxPutPixel PROC NEAR
     mov cx,SCREEN_W
     mul cx
     add di,ax
-    mov ax,0A000h
+    mov ax,SEG frameBuffer
     mov es,ax
     mov es:[di],bl
 px_done:
@@ -119,7 +119,7 @@ rect_h_ok:
     mov bp,SCREEN_W
     sub bp,cx
     mov dx,cx
-    mov ax,0A000h
+    mov ax,SEG frameBuffer
     mov es,ax
     mov al,bl
     cld
@@ -279,3 +279,50 @@ txt_done:
     pop ax
     ret
 gfxText ENDP
+
+; Publish completed frame only. Render never clears the front VGA buffer.
+; Retrace polling is bounded so unsupported/stuck status cannot hang DOS.
+gfxPresent PROC NEAR
+    push ax
+    push cx
+    push dx
+    push si
+    push di
+    push ds
+    push es
+    cmp testFlag,1
+    je gp_copy
+    mov dx,03DAh
+    mov cx,2048
+gp_wait_old:
+    in al,dx
+    test al,8
+    jz gp_wait_new_begin
+    loop gp_wait_old
+    jmp gp_copy
+gp_wait_new_begin:
+    mov cx,2048
+gp_wait_new:
+    in al,dx
+    test al,8
+    jnz gp_copy
+    loop gp_wait_new
+gp_copy:
+    mov ax,SEG frameBuffer
+    mov ds,ax
+    mov ax,0A000h
+    mov es,ax
+    xor si,si
+    xor di,di
+    mov cx,32000
+    cld
+    rep movsw
+    pop es
+    pop ds
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop ax
+    ret
+gfxPresent ENDP

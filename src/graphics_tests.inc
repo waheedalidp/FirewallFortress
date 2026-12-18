@@ -5,6 +5,9 @@ testGraphics PROC NEAR
     call gfxClear
     mov ax,0A000h
     mov es,ax
+    mov BYTE PTR es:[0],C_BLUE
+    mov ax,SEG frameBuffer
+    mov es,ax
     mov BYTE PTR es:[64000],66h
     xor ax,ax
     xor dx,dx
@@ -60,6 +63,30 @@ testGraphics PROC NEAR
     cmp BYTE PTR es:[6413],C_WHITE
     jne test_fail
     cmp BYTE PTR es:[6414],C_BG
+    jne test_fail
+    ; Front buffer stayed unchanged while the complete frame was drawn.
+    mov ax,0A000h
+    mov es,ax
+    cmp BYTE PTR es:[0],C_BLUE
+    jne test_fail
+    mov BYTE PTR es:[64000],77h
+    call gfxPresent
+    cmp BYTE PTR es:[0],C_RED
+    jne test_fail
+    cmp BYTE PTR es:[63999],C_YELLOW
+    jne test_fail
+    cmp BYTE PTR es:[64000],77h
+    jne test_fail
+    ; Compare all displayed words, not only landmarks.
+    push ds
+    mov ax,SEG frameBuffer
+    mov ds,ax
+    xor si,si
+    xor di,di
+    mov cx,32000
+    cld
+    repe cmpsw
+    pop ds
     jne test_fail
     clc
     ret

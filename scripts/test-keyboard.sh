@@ -19,6 +19,8 @@ key Down Return
 capture help
 key Escape Return
 key 3 Return
+capture prep
+key space
 capture game
 key p
 capture pause
@@ -41,13 +43,14 @@ from pathlib import Path
 from PIL import Image
 import sys
 d=Path(sys.argv[1])
-names=['title','help','game','pause','resume','menu']
+names=['title','help','prep','game','pause','resume','menu']
 # Model 13h may be stretched with aspect correction, so normalize.
 ims={n:Image.open(d/f'{n}.png').convert('RGB').resize((320,200),Image.Resampling.NEAREST) for n in names}
 # Compare actual snapshots for meaningful state changes, not timestamp metadata.
 for a,b in [('title','help'),('help','game'),('game','pause'),('pause','resume'),('resume','menu')]:
     delta=sum(x!=y for x,y in zip(ims[a].getdata(),ims[b].getdata()))
     assert delta>1000,(a,b,delta)
+assert ims['prep'].crop((195,0,225,15)).tobytes()!=ims['game'].crop((195,0,225,15)).tobytes(), 'Space did not change BUILD to LIVE'
 # Menu title restored: its top and logo region must match initial menu.
 assert ims['title'].crop((0,0,320,80)).tobytes()==ims['menu'].crop((0,0,320,80)).tobytes()
 print('PASS: actual BIOS keyboard navigation, gameplay, pause/resume, menu and DOS return')

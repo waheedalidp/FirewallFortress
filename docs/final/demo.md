@@ -7,3 +7,5 @@
 6. Enhanced mode: place IDS and show its detection of hidden Spyware in wave 3; explain Honeypot slow and final-wave boss. Show U upgrade and M mute.
 7. Explain source modules and test evidence. Demonstrate actual course MASM/TASM build if the instructor requires it.
 Coordinate convention: x is column 0–19, y is row 0–9. Initial cursor is (1,0). Actual demo timing can vary on different emulator configurations. Practice on your own machine before class.
+
+V1.1: Press Space after placing towers to launch wave 1. After each wave ends, Space launches the next wave after planning and spending credits. No automatic spawn while BUILD is shown.

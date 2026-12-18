@@ -142,6 +142,7 @@ testAdvanced PROC NEAR
     mov bp,1600
     mov testBuildWave,1
 ta_play:
+    call launchWave
     call updateGame
     cmp state,STATE_WIN
     je ta_won

@@ -88,6 +88,8 @@ testCore PROC NEAR
     mov credits,150
     mov cursorX,9
     mov cursorY,4
+    mov ax,32
+    call handleKey
     call updateGame
     cmp remaining,5
     jne tc_fail
@@ -124,6 +126,7 @@ testCore PROC NEAR
     ; Loss and health clamp on actual last-cell collision.
     mov BYTE PTR testStep+1,'4'
     call resetGame
+    call launchWave
     mov serverHP,5
     mov remaining,0
     mov enemyHP[0],5
@@ -223,6 +226,7 @@ tc_full:
     jne tc_fail
     mov bp,1200
 tc_play:
+    call launchWave
     call updateGame
     cmp state,STATE_WIN
     je tc_won
