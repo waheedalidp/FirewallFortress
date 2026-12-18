@@ -11,7 +11,7 @@ An original cybersecurity-themed tower-defense mini-game for Air University Kara
 - Planned enhancements only: IDS, Honeypot, Spyware, Ransomware boss, upgrades, sound, animations, persistent high score.
 
 ## Status
-Phase 02 — smoke program and automated toolchain checks proposed. The first EXE validates VGA/video memory and DOS exit; it is not the game. Build status is determined by the PR checks. Do not substitute Irvine32 or a high-level game engine.
+Phase 03 — VGA graphics engine and static design preview. Run FORTRESS.EXE to view the preview and press any key to return to DOS. /TEST exercises graphics and captures the native screen. It is not playable yet. Build status is determined by CI. Do not substitute Irvine32 or a high-level game engine.
 
 ## Repository
 | Location | Purpose |
