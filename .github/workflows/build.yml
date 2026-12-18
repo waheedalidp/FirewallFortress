@@ -31,13 +31,13 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase03-graphics
+          name: phase04-11-core
           path: |
             build/FORTRESS.EXE
             build/FORTRESS.LST
             build/negative.log
             build/*-result.txt
             build/*/RESULT.TXT
-            build/*/FRAME.RAW
-            build/*-graphics.png
+            build/*/*.RAW
+            build/*.png
           if-no-files-found: warn

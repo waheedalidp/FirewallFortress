@@ -1,0 +1,32 @@
+"""Validate real emulator captures of each state and export 3x PNGs."""
+from pathlib import Path
+import re, struct, sys, zlib
+directory, prefix = Path(sys.argv[1]),sys.argv[2]
+source=Path("assets/palette.inc").read_text()
+values=[int(n) for row in source.splitlines() if re.search(r"\bDB\b",row) for n in re.findall(r"\d+",row.split("DB",1)[1])]
+assert len(values)==48
+palette=[bytes(round(c*255/63) for c in values[i:i+3]) for i in range(0,48,3)]
+def chunk(tag,data):
+    return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
+landmarks={
+  "TITLE": [(0,0,6),(160,10,5),(86,92,4),(90,96,1)],
+  "HELP": [(0,0,4),(0,178,4)],
+  "FRAME": [(0,0,4),(0,15,6),(0,32,2),(307,67,9),(180,81,0),(144,80,11),(0,176,6)],
+  "PAUSE": [(78,77,6),(79,78,4)],
+  "LOSE": [(62,53,10),(63,54,4),(97,4,15)],
+  "WIN": [(62,53,9),(63,54,4)]
+}
+seen=set()
+for name,points in landmarks.items():
+    p=next((x for x in directory.iterdir() if x.name.upper()==name+".RAW"),None)
+    assert p is not None,name
+    data=p.read_bytes()
+    assert len(data)==64000 and max(data)<16,name
+    assert data not in seen, "identical screen "+name
+    seen.add(data)
+    for x,y,color in points:
+        assert data[y*320+x]==color,(name,x,y,color,data[y*320+x])
+    raw=b"".join((b"\x00"+b"".join(palette[c]*3 for c in data[i:i+320]))*3 for i in range(0,64000,320))
+    png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",960,600,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
+    Path(prefix+"-"+name.lower()+".png").write_bytes(png)
+    print("PASS: actual VGA state",name)

@@ -1,0 +1,6 @@
+# Phases 04–11: playable core
+Menu, help, keyboard controls, cursor, grid occupancy, a 40-cell fixed path, 32 enemy and 40 defense slots, three enemy types, three defense types, squared-cell targeting, integer cooldowns, one-time score/reward, server HP clamp, five waves, pause/resume, victory, loss, restart, clean exit. Input and rendering are separate from simulation. Full state reset is performed on every new game.
+- Normal play: arrow keys/WASD, 1/2/3, Enter deploy, P pause, Esc menu. Menu Up/Down and Enter, Esc exit. Final screen Enter restart, Esc menu, X exit.
+- Time: a single update on due BIOS tick interval, limit catch-up (elapsed >200 ticks or high word change rebases). Simulation frozen in non-playing state.
+- Test mode /TEST captures 6 actual video buffers, exercises positive/negative CPU controls, state transitions, placement rejects, full pool, squared distance, damage clamp, one-time rewards/saturation, and five-wave victory using two legal IPS placements. Test mode is not human keyboard-injection; it calls the same key dispatcher and simulation directly.
+- This is an initial playable build with original small pixel sprites. The visual polish and optional features are later phases. MASM/TASM physical class-toolchain demonstration remains pending.
