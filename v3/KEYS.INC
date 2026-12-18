@@ -168,6 +168,11 @@ kGame:
  jb kLive
  cmp al,13
  je startRun
+ cmp al,'D'
+ jne keyResultExit
+ xor detailsOpen,1
+ ret
+keyResultExit:
  cmp al,'X'
  je quit
  cmp al,'S'

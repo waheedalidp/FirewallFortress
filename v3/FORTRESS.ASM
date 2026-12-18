@@ -1,4 +1,4 @@
-; Firewall Fortress v3.0 | Air University Karachi CS 226L
+; Firewall Fortress v3.1 | Air University Karachi CS 226L
 ; Team member 1 ____________________ Roll __________
 ; Team member 2 ____________________ Roll __________
 ; Team member 3 ____________________ Roll __________
@@ -9,7 +9,7 @@
 .data
 include FONT.INC
 artName db 'MAP0.ART',0
-badMsg db 'Need MAP0.ART, conventional RAM and VESA 101h with writable 64K window A.',13,10,'$'
+badMsg db 'Need MENU.ART and MAP files, conventional RAM and VESA 101h with writable 64K window A.',13,10,'$'
 okMsg db 'FF3 PASS 640x480 8bpp - combat victory loss restart pause and DOS return',13,10,'$'
 failMsg db 'FF3 FAIL STEP '
 testStep db '00','$'
@@ -79,6 +79,10 @@ ey dw 96 dup(0)
 slow dw 96 dup(0)
 reveal dw 96 dup(0)
 resetEnd label byte
+menuPath db 'MENU.ART',0
+menuClock dw 0
+; Copy of unpainted shop rows 411..444, including labels and prices.
+shopBase db 21760 dup(0)
 tx dw 0
 ty dw 0
 nearest dw 0
@@ -249,6 +253,18 @@ ivSave:
  jb ivSave
  push ds
  pop es
+ mov di,offset shopBase
+ mov bx,822
+ivShop:
+ push ds
+ mov ds,rows[bx]
+ xor si,si
+ mov cx,320
+ rep movsw
+ pop ds
+ add bx,2
+ cmp bx,890
+ jb ivShop
  mov ax,4f01h
  mov cx,101h
  mov di,offset modeInfo
@@ -541,6 +557,14 @@ nuLoop:
  pop dx
  pop ax
  mov si,offset buf
+nuTrim:
+ cmp si,offset buf+4
+ je nuPrint
+ cmp byte ptr [si],'0'
+ jne nuPrint
+ inc si
+ jmp nuTrim
+nuPrint:
  call printText
  ret
 number endp
@@ -889,20 +913,21 @@ sgTarget:
 sgCompare:
  cmp cx,ax
  ja sgSkip
- cmp bx,6
- jne sgOther
- cmp reveal[si],1
- je sgHit
- mov reveal[si],1
- mov ax,15
- call award
- jmp sgHit
-sgOther:
+ ; Hidden Spyware can be hit directly by IPS. Only IDS reveals
+ ; it to all other defenses and earns the one-time detection reward.
  call kindOffset
  cmp bp,6
  jne sgHit
  cmp reveal[si],0
- je sgSkip
+ jne sgHit
+ cmp towerType[di],3
+ je sgHit
+ cmp towerType[di],4
+ jne sgSkip
+ mov reveal[si],1
+ mov detectedTicks,16
+ mov ax,15
+ call award
 sgHit:
  xor bx,bx
  mov bl,towerType[di]
@@ -1297,6 +1322,17 @@ drSegment:
  mov bl,0
  call fillBox
  call hudMessage
+ ; Clean label pixels before painting the current wave's locks.
+ mov si,offset shopBase
+ mov bx,822
+drShop:
+ mov es,rows[bx]
+ xor di,di
+ mov cx,320
+ rep movsw
+ add bx,2
+ cmp bx,890
+ jb drShop
  mov ax,9
  mov dx,412
  mov di,1

@@ -1,4 +1,9 @@
 .data
+capEye db 'EYE.RAW',0
+capDetails db 'DETAIL.RAW',0
+capLose db 'LOSS.RAW',0
+capOpen db 'OPEN.RAW',0
+capClean db 'CLEAN.RAW',0
 capField db "FIELD.RAW",0
 capMain db 'MENU.RAW',0
 capGame db 'GAME.RAW',0
@@ -67,6 +72,7 @@ tSim:
  call render
  mov dx,offset capGame
  call capture
+ call testPatch
  mov testStep,'3'
  call reset
  mov wave,5
@@ -105,6 +111,9 @@ tLoseStep:
  jbe tLose
  cmp playState,4
  jne failTest
+ call render
+ mov dx,offset capLose
+ call capture
  mov testStep,'5'
  call reset
  mov score,23000
@@ -123,6 +132,17 @@ tLoseStep:
  call render
  mov dx,offset capResult
  call capture
+ mov ax,'D'
+ call keyInput
+ cmp detailsOpen,1
+ jne failTest
+ call render
+ mov dx,offset capDetails
+ call capture
+ mov ax,'D'
+ call keyInput
+ cmp detailsOpen,0
+ jne failTest
  mov screenId,7
  call render
  mov dx,offset capScores
@@ -302,3 +322,66 @@ matrixLoop:
  jne failTest
  ret
 matrix endp
+
+; Use the normal hit loop against a lone hidden target in range.
+eyeFixture proc near
+ call reset
+ mov wave,3
+ call newWave
+ mov banner,0
+ mov spawned,2
+ mov kinds[0],4
+ mov life[0],26
+ mov maxLife[0],26
+ mov travel[0],130
+ mov towerCount,1
+ mov towerCell[0],45
+ mov towerType[0],2
+ mov waitSpawn,90
+ mov playState,1
+ ret
+eyeFixture endp
+testPatch proc near
+ mov testStep,'V'
+ call eyeFixture
+ call stepGame
+ cmp life[0],26
+ jne failTest
+ mov towerType[0],3
+ mov life[0],4
+ call stepGame
+ cmp life[0],0
+ jne failTest
+ cmp killTable[6],1
+ jne failTest
+ call eyeFixture
+ mov towerType[0],4
+ call stepGame
+ cmp reveal[0],1
+ jne failTest
+ mov towerType[0],2
+ mov delayLeft[0],0
+ call stepGame
+ cmp life[0],15
+ jne failTest
+ call render
+ mov dx,offset capEye
+ call capture
+ call reset
+ mov elapsed,538
+ call render
+ mov elapsed,61
+ mov wave,2
+ call newWave
+ call render
+ mov dx,offset capOpen
+ call capture
+ call reset
+ mov elapsed,61
+ mov wave,2
+ call newWave
+ call render
+ mov dx,offset capClean
+ call capture
+ ret
+testPatch endp

@@ -70,14 +70,14 @@ realTxtList dw offset realTxt0,offset realTxt1,offset realTxt2,offset realTxt3,o
 playTxt0 db 'GROUP ATTACKS   USE ANTIVIRUS',0
 playTxt1 db 'SPLITS INTO TWO   USE IPS',0
 playTxt2 db 'ARMORED   IPS BYPASSES ARMOR',0
-playTxt3 db 'HIDDEN UNTIL IDS REVEALS IT',0
+playTxt3 db 'IPS HITS DIRECTLY   IDS REVEALS',0
 playTxt4 db 'ARMOR  SUMMON  SHUTDOWN  RAGE',0
 playTxt5 db 'REGENERATES HP   FOCUS FIRE',0
 playTxt6 db 'SPEED BURSTS   USE HONEYPOT',0
 playTxt7 db 'JAMS NEARBY TOWERS   USE RANGE',0
 playTxt8 db 'PLACE BESIDE ROAD TO SLOW AND HIT',0
 playTxt9 db 'GREEN LASER   BONUS AGAINST VIRUS',0
-playTxt10 db 'RAPID TRACERS   ARMOR PIERCING',0
+playTxt10 db 'PIERCES ARMOR AND HITS SPYWARE',0
 playTxt11 db 'REVEALS SPYWARE IN RANGE',0
 playTxt12 db 'SLOWS TARGETS WITH GOLD PULSES',0
 playTxtList dw offset playTxt0,offset playTxt1,offset playTxt2,offset playTxt3,offset playTxt4,offset playTxt5,offset playTxt6,offset playTxt7,offset playTxt8,offset playTxt9,offset playTxt10,offset playTxt11,offset playTxt12
@@ -178,13 +178,13 @@ strings42 db 'DEPLOYED',0
 strings43 db 'UPGRADES',0
 strings44 db 'BOARD POS',0
 strings45 db 'NEW BEST',0
-strings46 db 'ENTER REPLAY   S SCORES   ESC MENU   X EXIT',0
+strings46 db 'ENTER REPLAY  D BACK  S SCORES  ESC MENU  X EXIT',0
 strings47 db 'SAVE FAILED',0
 strings48 db 'LOW HP',0
 strings49 db 'COMBO',0
 strings50 db 'REFUND',0
 strings51 db 'CRIT',0
-strings52 db 'V3 0',0
+strings52 db 'V3 1',0
 strings53 db 'LOCK',0
 strings54 db 'SURVIVAL UNLOCKS AFTER THE FOURTH MAP',0
 strings55 db 'ESC BACK',0
@@ -192,7 +192,7 @@ strings56 db 'PLAYER             TIME   SCORE   WAVE  RANK',0
 strings57 db 'NOT TOP 5',0
 strings58 db 'MINI',0
 strings59 db 'WAVE CLEARED',0
-strings60 db 'IDS UNLOCKED',0
+strings60 db 'SPYWARE INCOMING USE IPS OR IDS',0
 strings61 db 'NEW ROUTE AND IPS',0
 strings62 db 'NEW ROUTE',0
 strings63 db 'BOSS INCOMING',0
@@ -204,3 +204,11 @@ strings68 db 'TOP FIVE',0
 strings69 db 'CREDITS',0
 strings70 db 'COST',0
 strings71 db 'WAVE START',0
+detectLabel db 'SPYWARE DETECTED',0
+lockedSurvival db 'CLEAR MAP 4 FIRST',0
+summaryKeys db 'ENTER REPLAY  D DETAILS  S SCORES  ESC MENU  X EXIT',0
+scoreTitle db 'FINAL SCORE',0
+waveTitle db 'WAVES CLEARED',0
+killsTitle db 'MALWARE DEFEATED',0
+timeTitle db 'TOTAL TIME',0
+fiveLabel db 'OF 5',0

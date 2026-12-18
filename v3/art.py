@@ -147,3 +147,46 @@ with open(f'MAP{m}.ART','ab') as f:
   else:
    hexagon(15,16,14,14);hexagon(15,16,12,23);rect(8,12,16,6,13);rect(12,21,8,2,26)
   f.write(im.tobytes())
+
+# Static indexed title backdrop. The game draws controls and animation.
+if m==0:
+ canvas(640,480,1)
+ for y in range(0,480,12):
+  for x in range(0,640,12):rect(x,y,1,1,3)
+ for flip in [0,1]:
+  for j in range(10):
+   x=j*11+6; y=52+j*9
+   pts=[(0,y),(x,y),(x+22,y+22),(x+22,y+42)]
+   if flip:pts=[(u,432-v) for u,v in pts]
+   line(pts,[4,3,3,5][j%4]);orb(*pts[-1],2,6)
+ panel(14,14,612,452,1,4)
+ # Side rails and symmetric traces
+ for j in range(8):
+  for flip in [0,1]:
+   x=23+j*9;y=86+j*12
+   pts=[(16,y),(x,y),(x+16,y+16),(x+16,y+42)]
+   if flip:pts=[(344-u,v) for u,v in pts]
+   line(pts,[3,4,5,3][j%4]);orb(*pts[-1],2,6)
+ for r,c in [(83,3),(74,5),(69,2)]:
+  d.ellipse((172-r,141-r,172+r,141+r),outline=c,width=1)
+ for j in range(36):
+  a=pi*j/18
+  line([(172+int(r*cos(a)),141+int(r*sin(a))) for r in [78,82]],8 if j%3==0 else 5,2)
+ for k,c in [(1,8),(.94,5),(.88,1),(.81,4),(.78,2)]:
+  poly([(172+int(k*x),141+int(k*y)) for x,y in [(0,-61),(54,-41),(48,13),(37,35),(0,62),(-37,35),(-48,13),(-54,-41)]],c)
+ d.arc((156,109,188,146),180,360,fill=9,width=6)
+ rect(156,126,6,13,9);rect(183,126,6,13,9)
+ panel(148,133,49,34,8,9);orb(172,146,5,1);rect(170,146,5,12,1)
+ def center(cx,y,s,col,size):
+  f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf',size)
+  d.text((cx,y),s,font=f,fill=col,anchor='mt')
+ center(172,236,'FIREWALL',9,44);center(172,278,'FORTRESS',12,44)
+ center(172,329,'D E F E N D   /   S U R V I V E',7,12)
+ panel(41,363,262,44,2,5)
+ panel(335,38,271,370,2,5)
+ label(353,55,'COMMAND MENU',8,17);label(547,57,'V3.1',15,14)
+ rect(350,81,240,1,5)
+ label(38,30,'01  /  NETWORK DEFENSE',7,12)
+ rect(30,420,578,1,5)
+ center(320,436,'UP / DOWN   NAVIGATE       ENTER   SELECT       ESC   EXIT',9,14)
+ open('MENU.ART','wb').write(im.tobytes())

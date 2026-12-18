@@ -77,6 +77,10 @@ tsDone:
  ret
 timeService endp
 ageVisual proc near
+ cmp detectedTicks,0
+ je avBanner
+ dec detectedTicks
+avBanner:
  cmp banner,0
  je avRefund
  dec banner
@@ -144,6 +148,18 @@ poll:
  call keyInput
  call render
 timing:
+ cmp screenId,1
+ jne timeGame
+ mov ax,uiTick
+ sub ax,menuClock
+ cmp ax,5
+ jb poll
+ mov ax,uiTick
+ mov menuClock,ax
+ call menuPulse
+ call present
+ jmp poll
+timeGame:
  cmp screenId,0
  jne poll
  cmp playState,2

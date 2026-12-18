@@ -53,14 +53,14 @@ render proc near
  jae results
  jmp draw
 uiPage:
+ cmp screenId,1
+ je uiMenu
  boxx 0,0,640,480,1
  boxx 0,0,640,4,8
  boxx 0,475,640,5,6
  boxx 14,16,612,53,3
  txt 30,34,strings0,9
  txt 549,34,strings52,8
- cmp screenId,1
- je uiMenu
  cmp screenId,11
  je uiName
  xor bx,bx
@@ -97,49 +97,62 @@ uiName:
  txt 257,418,strings55,15
  jmp present
 uiMenu:
- txt 32,86,strings1,7
- boxx 16,118,355,307,2
+ ; Load the indexed menu art directly into the five RAM bands.
+ mov dx,offset menuPath
+ mov ax,3d00h
+ int 21h
+ jc fatal
+ mov handle,ax
+ xor si,si
+umLoad:
+ mov ax,rows[si]
+ xor dx,dx
+ mov cx,61440
+ call readChunk
+ jc fatal
+ add si,192
+ cmp si,960
+ jb umLoad
+ mov bx,handle
+ mov ah,3eh
+ int 21h
  mov itemPos,0
- mov rowPos,132
+ mov rowPos,96
 umRows:
  mov ax,itemPos
  cmp al,menuIndex
  jne umPlain
  mov dx,rowPos
  sub dx,6
- mov ax,22
- mov cx,342
+ mov ax,344
+ mov cx,253
  mov bp,26
  mov bl,5
  call fillBox
- groupText 40,rowPos,menuTxtList,byte ptr itemPos,12
+ mov cx,4
+ mov bl,12
+ call fillBox
+ groupText 355,rowPos,menuTxtList,byte ptr itemPos,12
  jmp umNext
 umPlain:
- groupText 40,rowPos,menuTxtList,byte ptr itemPos,9
+ groupText 355,rowPos,menuTxtList,byte ptr itemPos,9
 umNext:
- add rowPos,29
+ add rowPos,31
  inc itemPos
  cmp itemPos,10
  jb umRows
- boxx 385,118,238,307,3
- mov ax,486
- mov dx,143
- mov bl,11
- call icon
- groupText 404,200,modeTxtList,enhanced,8
- groupText 404,230,diffTxtList,difficulty,12
- txt 404,276,strings18,15
  mov survival,0
- call category
- val 404,300,highs[di],11
  cmp campaignClear,1
  je umInfo
  cmp menuIndex,1
  jne umInfo
- txt 24,440,strings54,13
- jmp present
+ txt 53,378,lockedSurvival,12
+ jmp umShow
 umInfo:
- txt 24,440,strings2,15
+ groupText 57,378,modeTxtList,enhanced,8
+ groupText 197,378,diffTxtList,difficulty,12
+umShow:
+ call menuPulse
  jmp present
 uiConfig:
  txt 56,175,strings7,9
@@ -304,6 +317,8 @@ statLine macro xx,yy,lab,amount
  val xx+160,yy,amount,9
 endm
 results proc near
+ cmp detailsOpen,0
+ je summaryPage
  boxx 0,0,640,480,1
  boxx 14,14,612,48,3
  cmp playState,3
@@ -407,7 +422,7 @@ resSave:
  je resKeys
  txt 30,411,strings47,13
 resKeys:
- txt 35,444,strings46,8
+ txt 26,444,strings46,8
  jmp present
 results endp
 drawLanes proc near
@@ -559,9 +574,9 @@ lockedSlot proc near
  push dx
  push di
  push bp
- sub dx,4
+ sub dx,1
  mov cx,116
- mov bp,39
+ mov bp,34
  mov bl,2
  call fillBox
  add ax,30
@@ -582,7 +597,7 @@ hudMessage proc near
  val 397,11,wave,12
  mov ax,elapsed
  call formatTime
- boxx 300,54,340,24,0
+ boxx 220,54,420,24,0
  txt 226,60,clockText,15
  cmp refundLife,0
  je hmBoss
@@ -607,6 +622,11 @@ hmPlay:
  txt 312,60,hintTxt0,11
  ret
 hmLive:
+ cmp detectedTicks,0
+ je hmThreat
+ txt 312,60,detectLabel,11
+ ret
+hmThreat:
  mov si,bossSlot
  cmp si,192
  jae hmEvent
@@ -752,7 +772,7 @@ goFinal:
  jne goHint
  mov si,offset strings63
 goHint:
- mov ax,155
+ mov ax,135
  mov dx,240
  mov bl,11
  call printText
@@ -812,3 +832,106 @@ burstLoop:
  mov previewRadius,0
  ret
 burst endp
+
+; Animated circuit under the title. Never runs during play or pause.
+menuPulse proc near
+ boxx 76,348,192,2,4
+ mov ax,uiTick
+ shr ax,1
+ and ax,15
+ mov bx,11
+ mul bx
+ add ax,76
+ mov dx,348
+ mov cx,24
+ mov bp,2
+ mov bl,8
+ call fillBox
+ ret
+menuPulse endp
+
+; Compact end-of-run view. D switches views without saving a second result.
+summaryPage proc near
+ boxx 0,0,640,480,1
+ boxx 18,18,604,2,6
+ boxx 18,20,604,50,3
+ cmp playState,3
+ jne sumLost
+ txt 176,38,strings30,11
+ call fireworks
+ jmp sumPlayer
+sumLost:
+ txt 158,38,strings31,13
+sumPlayer:
+ txt 39,90,player,9
+ txt 294,90,strings67,7
+ txt 359,90,grade,12
+ mov bl,grade
+ cmp bl,'F'
+ je sumFail
+ cmp bl,'S'
+ je sumTop
+ sub bl,'A'-1
+ jmp sumTitle
+sumFail:
+ mov bl,5
+ jmp sumTitle
+sumTop:
+ xor bl,bl
+sumTitle:
+ xor bh,bh
+ shl bx,1
+ mov si,rankTxtList[bx]
+ mov ax,404
+ mov dx,90
+ mov bl,12
+ call printText
+ boxx 32,123,576,62,3
+ boxx 32,123,4,62,8
+ txt 55,147,scoreTitle,8
+ val 225,147,score,12
+ cmp isBest,1
+ jne sumCards
+ txt 467,147,strings45,11
+sumCards:
+ boxx 32,200,280,72,2
+ boxx 328,200,280,72,2
+ boxx 32,282,280,72,2
+ boxx 328,282,280,72,2
+ txt 52,214,killsTitle,7
+ val 52,244,totalKills,9
+ txt 348,214,strings36,7
+ cmp hp,30
+ jbe sumRed
+ val 348,244,hp,11
+ jmp sumWave
+sumRed:
+ val 348,244,hp,13
+sumWave:
+ txt 52,296,waveTitle,7
+ val 52,326,wavesWon,9
+ cmp survival,1
+ je sumTime
+ txt 80,326,fiveLabel,15
+sumTime:
+ txt 348,296,timeTitle,7
+ mov ax,elapsed
+ call formatTime
+ txt 348,326,clockText,9
+ cmp saveError,0
+ jne sumError
+ cmp placeNum,0
+ je sumNoPos
+ txt 225,383,strings44,7
+ val 368,383,placeNum,12
+ jmp sumKeys
+sumNoPos:
+ txt 211,383,strings57,15
+ jmp sumKeys
+sumError:
+ txt 254,383,strings47,13
+sumKeys:
+ boxx 18,422,604,2,5
+ txt 14,446,summaryKeys,8
+ jmp present
+summaryPage endp
