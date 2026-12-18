@@ -1,0 +1,114 @@
+"""Offline pixel artwork exporter only. No game logic."""
+from PIL import Image, ImageDraw,ImageFont
+from math import sin,cos,pi
+import random
+random.seed(7)
+P=['030912','071322','0a1c30','102a40','183e55','225a70','31758b','50b4cf','4ce7ff','c6faff','ffffff','62ffad','ffc456','ff516b','c486ff','7fa5bf','12362d','227755','35cb80','173557','25609b','479dea','8ad6ff','2e2048','653b98','9555e0','efbcff','402635','8d2b48','db3457','ff9182','fff0a3','3f2a1b','985321','e69737','4d6173','8baabe','dfeefa','091827','0b2236','102f46','184661','19627f','168bb0','103d4e','193452','0f243b','07111e']
+pal=bytes(v for h in P for v in bytes.fromhex(h)).ljust(768,b'\0')
+def canvas(w,h,c=0):
+ global im,d
+ im=Image.new('P',(w,h),c);im.putpalette(pal);d=ImageDraw.Draw(im)
+def rect(x,y,w,h,c):d.rectangle((x,y,x+w-1,y+h-1),fill=c)
+def line(p,c,w=1):d.line(p,fill=c,width=w)
+def poly(p,c):d.polygon(p,fill=c)
+def orb(x,y,r,c):d.ellipse((x-r,y-r,x+r,y+r),fill=c)
+def hexagon(x,y,r,c):poly([(round(x+r*sin(a*pi/3)),round(y+r*cos(a*pi/3))) for a in range(6)],c)
+def panel(x,y,w,h,c,b):
+ for k,t in [(0,b),(1,c)]:
+  a=x+k;v=y+k;e=x+w-1-k;f=y+h-1-k
+  poly([(a+6,v),(e-6,v),(e,v+6),(e,f-6),(e-6,f),(a+6,f),(a,f-6),(a,v+6)],t)
+def label(x,y,s,c,size=13):
+ font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf',size)
+ d.text((x,y),s,font=font,fill=c,anchor='lt')
+canvas(640,480,1)
+for y in range(80,400,32):
+ for x in range(0,640,32):
+  rect(x,y,32,32,3);rect(x+1,y+1,31,31,random.choice([1,38,38,2]))
+  rect(x,y,2,2,5)
+for i in range(74):
+ x=random.randrange(625);y=random.randrange(84,360)
+ for j in range(random.choice([1,2,3])):
+  a=x+j*4;line([(a,y),(a,y+12),(a+9,y+21),(a+9,y+32)],random.choice([3,4,44]));orb(a+9,y+32,1,5)
+for x,y in [(16,270),(110,94),(305,150),(460,336),(553,365),(510,102),(335,288),(253,104),(580,251),(32,346)]:
+ for i in range(-8,10,4):
+  rect(x+i,y-14,2,28,5);rect(x-14,y+i,28,2,5)
+ rect(x-10,y-10,21,21,4);rect(x-9,y-9,19,19,1);rect(x-6,y-6,13,13,3);rect(x-6,y-6,2,2,7)
+path=[(0,128),(208,128),(208,256),(80,256),(80,352),(432,352),(432,192),(639,192)]
+for w,c in [(32,0),(30,6),(28,3),(24,5),(22,40),(16,3)]:
+ line(path,c,w)
+ for x,y in path[1:-1]:orb(x,y,w//2-1,c)
+for (x,y),(u,v) in zip(path,path[1:]):
+ a=(u>x)-(u<x);b=(v>y)-(v<y)
+ for k in range(16,abs(u-x)+abs(v-y)-8,24):
+  X=x+k*a;Y=y+k*b
+  for z,c in [(-3,5),(0,7)]:
+   line([(X+(z-3)*a-5*b,Y+(z-3)*b+5*a),(X+(z+2)*a,Y+(z+2)*b),(X+(z-3)*a+5*b,Y+(z-3)*b-5*a)],c,2)
+rect(0,0,640,80,0);rect(0,79,640,1,6);rect(0,400,640,80,0);rect(0,400,640,1,6)
+for x,w,t in [(8,140,'SCORE'),(154,174,'SERVER HP'),(334,142,'WAVE  01 / 01'),(482,150,'CREDITS')]:
+ panel(x,6,w,46,2,5);label(x+12,12,t,7,13)
+label(13,60,'FIREWALL FORTRESS',9,15);label(182,61,'/  HD LAB',7,13)
+for i,(name,c) in enumerate(zip(['1  FIREWALL','2  ANTIVIRUS','3  IPS','4  IDS','5  HONEYPOT'],[8,11,22,14,12])):
+ x=6+126*i;panel(x,407,122,42,2,5);label(x+36,415,name,c,11);label(x+36,431,['50 CR','100 CR','150 CR','75 CR','125 CR'][i],9,12)
+label(10,459,'ARROWS Move   ENTER Place   SPACE Launch   P Pause   R Restart   ESC Exit',15,13)
+out=bytearray(bytes(c//4 for c in pal)+im.tobytes())
+im.save('board.png')
+for t in range(1,14):
+ canvas(32,32)
+ if t<=5:
+  c=[8,11,22,14,12][t-1];dark=[5,17,20,24,33][t-1]
+  for x in [4,22]:
+   rect(x,20,6,9,35);rect(x,20,6,2,36);rect(x+1,26,4,2,c)
+  for r,k in [(13,1),(12,35),(10,3),(9,dark),(7,1)]:orb(15,17,r,k)
+  if t==1:
+   for z,k in [(0,8),(2,20),(4,21)]:
+    poly([(4+z,7+z),(15,2+z),(26-z,7+z),(24-z,18),(15,27-z),(6+z,18)],k)
+   poly([(15,7),(21,10),(20,16),(15,22)],9);line([(10,10),(15,7),(21,10)],10)
+  if t==2:
+   for r,k in [(10,17),(8,18),(6,11),(4,9),(2,10)]:orb(15,13,r,k)
+   rect(13,3,5,8,11);rect(14,2,3,6,10)
+  if t==3:
+   for x in [8,18]:
+    rect(x,3,6,17,35);rect(x,5,2,13,36);rect(x,2,6,4,21);rect(x+1,2,4,2,9)
+   rect(7,16,18,7,20);rect(9,17,14,2,22);rect(12,21,8,2,8)
+  if t==4:
+   for r,k in [(10,24),(8,25),(6,23)]:orb(15,13,r,k)
+   line([(9,19),(22,6)],26,2);orb(22,6,3,14);orb(22,6,1,10)
+  if t==5:
+   for r,k in [(13,12),(11,33),(8,34),(6,12),(3,31)]:hexagon(15,14,r,k)
+ elif t==6:
+  for i in range(8):
+   a=i*pi/4;x=int(15+12*cos(a));y=int(15+12*sin(a));line([(15,15),(x,y)],29,2);orb(x,y,2,13)
+  orb(15,15,9,13);orb(15,15,7,28);rect(10,13,3,3,10);rect(17,13,3,3,10);rect(13,19,4,1,30)
+ elif t==7:
+  for i in range(5):
+   x=5+i*5;y=[21,16,12,12,16][i];orb(x,y,5,14);orb(x,y,3,24);orb(x-1,y-2,1,26)
+  rect(24,14,3,2,10)
+ elif t==8:
+  hexagon(15,15,14,34);hexagon(15,15,11,32);rect(8,10,15,12,33);rect(9,12,13,3,12);rect(13,18,5,3,31)
+ elif t==9:
+  poly([(2,15),(15,5),(29,15),(15,25)],14);orb(15,15,8,23);orb(15,15,4,26);orb(15,15,2,1)
+ elif t==10:
+  for y in [7,14,21]:
+   for x,a in [(8,-1),(23,1)]:line([(x,y),(x+a*5,y-2),(x+a*7,y+4)],13,2)
+  panel(5,3,22,25,28,13);rect(8,7,16,14,0);rect(9,10,5,5,13);rect(18,10,5,5,13);rect(10,11,3,2,10);rect(19,11,3,2,10)
+  for x in range(10,23,4):rect(x,19,2,5,30)
+ else:
+  c=[11,12,13][t-11];panel(1,1,30,30,3,c)
+  for y in [5,13,21]:
+   rect(5,y,22,6,0);rect(7,y+2,12,2,6);rect(22,y+2,3,2,c)
+ out+=im.tobytes()
+open('HD.ART','wb').write(out)
+# Separate 48px boss with mechanical legs, armored shell and bright core.
+canvas(48,48)
+for y in [11,21,31]:
+ for x,a in [(13,-1),(34,1)]:
+  line([(x,y),(x+a*8,y-4),(x+a*11,y+5)],28,4)
+  line([(x,y-1),(x+a*8,y-5),(x+a*11,y+4)],13,2)
+  orb(x+a*8,y-4,2,30)
+panel(8,4,32,36,28,13);panel(11,7,26,29,27,29)
+rect(14,11,20,15,0)
+for x in [15,26]:
+ rect(x,15,7,7,29);rect(x+1,16,5,4,30);rect(x+2,16,3,2,10)
+for x in range(15,35,5):rect(x,28,3,8,13)
+rect(18,5,12,2,30)
+with open('HD.ART','ab') as f:f.write(im.tobytes())
