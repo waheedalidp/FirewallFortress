@@ -1,0 +1,21 @@
+# Build outputs and local runtime data
+/build/
+/dist/
+/out/
+*.OBJ
+*.obj
+*.EXE
+*.exe
+*.COM
+*.com
+*.MAP
+*.map
+*.LST
+*.lst
+*.log
+*.SAV
+*.sav
+HISCORE.DAT
+.DS_Store
+Thumbs.db
+.vscode/

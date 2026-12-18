@@ -1,0 +1,23 @@
+# Acceptance tests (planned)
+
+No game executable exists yet. These are acceptance tests, not passing results. Record expected, actual, environment and status for each test after implementation.
+
+| Test | Input/condition | Expected |
+|---|---|---|
+| T01 Build | .8086-enabled assembly/link | EXE generated without newer CPU instructions |
+| T02 Controls | arrows/WASD, 1–3, Enter, P, Esc | expected actions; no out-of-board cursor |
+| T03 Placement | occupied, path, server, insufficient credits | reject without debiting credits |
+| T04 Bounds | full enemy/defense pools, last path cell | no out-of-bounds write |
+| T05 Damage | server HP=5, damage=10; equal damage; zero | clamp to zero; no unsigned wrap |
+| T06 One-time accounting | enemy reaches server or is defeated | single HP change or reward; object removed |
+| T07 Timing | slow frame, paused interval, timer rollover | stable timing; no unexpected catch-up |
+| T08 Pause | P mid-wave, wait, then P | HUD/objects freeze; resume without jump |
+| T09 Esc | gameplay and paused state | returns to menu |
+| T10 Restart | after changed credits/score/HP, wave and pools | initial values and empty pools restored |
+| T11 End states | zero HP; final wave cleared | correct loss/victory and final score |
+| T12 Exit | exit from menu/final screen | text mode restored; speaker silent if used |
+| T13 CPU | plain DOSBox and verified 8086 emulator | identical core gameplay behavior |
+| T14 Visual | title, gameplay, paused, end state at 320×200 | clear, legible, correct HP/score |
+| T15 Regression | multiple waves, repeat restarts | stable play with no hangs or crashes |
+
+Optional tests: disabled slots, special enemy behavior, upgrades, speaker cleanup and high score persistence only if respective enhancements ship.
