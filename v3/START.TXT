@@ -1,9 +1,9 @@
-FIREWALL FORTRESS v3.0 | Air University Karachi | CS 226L
+FIREWALL FORTRESS v3.1 | Air University Karachi | CS 226L
 =========================================================
-Extract ALL files to C:\FG3 so FORTRESS.EXE and MAP0.ART through MAP3.ART
+Extract ALL files to C:\FG31 so FORTRESS.EXE and MENU.ART and all four MAP files
 are in the same folder. Open a new DOSBox session and type:
 
-mount c c:\fg3
+mount c c:\fg31
 c:
 cycles fixed 20000
 fortress
@@ -35,12 +35,12 @@ Z               Undo most recent placement during this build phase
 R then Y/N      Confirm or cancel removal. 100% refund in build, 70% live
 P / M           Pause or resume / toggle sound
 Esc             Return to main menu, abandoning run. Esc at menu exits
-At result       Enter replay, S leaderboard, Esc menu, X exit to DOS
+At result       D toggles details, Enter replay, S leaderboard, Esc menu, X exit to DOS
 Settings        K wave shake, M sound
 
 STRATEGY
 Place Firewall directly beside a road. Its gate marks the nearest road.
-Antivirus lasers hit viruses harder. IPS bypasses armor. Get IDS before
+Antivirus lasers hit viruses harder. IPS bypasses armor. IPS hits hidden Spyware directly. IDS reveals
 Spyware on wave 3. Honeypots slow targets. Use the encyclopedia for details.
 New approaches open on waves 2 and 4. Enhanced wave 5 ends with a boss.
 A boss leak defeats the server. Use concentrated fire and upgrade your

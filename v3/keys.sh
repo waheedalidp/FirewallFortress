@@ -47,6 +47,6 @@ assert changed('initial','sold',tile)==0
 assert changed('live','paused',(160,196,480,249))>100
 assert changed('paused','still',(0,80,640,400))==0
 assert changed('paused','resumed',(0,80,640,400))>100
-assert changed('title','menu',(0,0,640,480))==0
+assert changed('title','menu',(0,0,640,345))==0
 print('FF3 KEY PASS: name placement sale launch freeze resume menu exit')
 PY

@@ -1,3 +1,5 @@
+detailsOpen db 0
+detectedTicks db 0
 wave dw 0
 waveHP dw 0
 wavesWon dw 0

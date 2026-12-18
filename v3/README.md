@@ -1,10 +1,10 @@
-# Firewall Fortress v3.0
+# Firewall Fortress v3.1
 
 This directory contains the HD game. The root src/ and original build scripts remain the separate v2.0 backup. See START.TXT for controls. The release archive includes the prebuilt VBE graphics assets and DOS MZ executable. No Python runtime is needed to play or to assemble with the supplied data.
 
 ## Build and test
 
-From v3/ with JWasm 2.20 available, run `jwasm -mz -Fo=FORTRESS.EXE -Fl=V3.LST FORTRESS.ASM`. A strict .8086 directive applies to the entire program. The entry source includes the other modules. Keep the four MAP*.ART files with the executable. To regenerate static artwork and coordinate tables, run `python3 art.py 0`, then repeat with arguments 1, 2, 3 in that order. Pillow and DejaVu Sans Mono Bold are used only in the offline artwork export. The exported table is MAPS.INC.
+From v3/ with JWasm 2.20 available, run `jwasm -mz -Fo=FORTRESS.EXE -Fl=V3.LST FORTRESS.ASM`. A strict .8086 directive applies to the entire program. The entry source includes the other modules. Keep MENU.ART and the four MAP*.ART files with the executable. To regenerate static artwork and coordinate tables, run `python3 art.py 0`, then repeat with arguments 1, 2, 3 in that order. Pillow and DejaVu Sans Mono Bold are used only in the offline artwork export. The exported table is MAPS.INC.
 
 From the repository root the v3 workflow runs `bash v3/check.sh` with FF_ASSEMBLER set to the pinned assembler. This uses the repository tests/ DOSBox configurations, Xvfb, xdotool, ImageMagick and Pillow. The game accepts /TEST in a dedicated writable working folder for accelerated assembly tests, scratch records and raw VGA captures. Run the interactive game with no arguments.
 
