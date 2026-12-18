@@ -19,7 +19,7 @@ for emulator in dosbox dosbox-x; do
   dir="$(pwd)/build/$emulator"
   mkdir -p "$dir"
   cp build/FORTRESS.EXE tests/SMOKE.BAT "$dir/"
-  rm -f "$dir/RESULT.TXT" "$dir/result.txt"
+  rm -f "$dir/RESULT.TXT" "$dir/result.txt" "$dir/FRAME.RAW" "$dir/frame.raw"
   echo "Testing $emulator"
   SDL_AUDIODRIVER=dummy timeout 60s xvfb-run -a "$emulator" -conf "$config" -c "mount c $dir" -c "c:" -c "call SMOKE.BAT" -c "exit"
   result="$(find "$dir" -maxdepth 1 -iname result.txt -print -quit)"
@@ -27,5 +27,9 @@ for emulator in dosbox dosbox-x; do
   tr -d '\r' < "$result" | tee "build/${emulator}-result.txt"
   grep -qx FF_SMOKE_OK "build/${emulator}-result.txt"
   grep -qx FF_DOS_RETURN_OK "build/${emulator}-result.txt"
+  grep -qx FF_GFX_OK "build/${emulator}-result.txt"
   ! grep -q FAIL "build/${emulator}-result.txt"
+  frame="$(find "$dir" -maxdepth 1 -iname frame.raw -print -quit)"
+  test -n "$frame"
+  python3 scripts/verify-frame.py "$frame" "build/${emulator}-graphics.png"
 done

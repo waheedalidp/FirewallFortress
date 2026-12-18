@@ -24,3 +24,6 @@ Optional tests: disabled slots, special enemy behavior, upgrades, speaker cleanu
 
 ## Phase 02 smoke automation
 `scripts/test-smoke.sh` exercises the `.8086` positive and negative controls, VGA check and clean DOS return in two emulators. These are smoke checks for T01 and part of T12/T13, not complete gameplay acceptance. Full T01/T12/T13 are repeated for the final game.
+
+## Phase 03 graphics checks
+The executable tests corner pixels, rejected coordinates, rectangle clipping, zero-size shapes, transparent sprites and bitmap text. /TEST exports the actual VGA buffer; the host checks specific pixels and produces a PNG for each emulator. See docs/graphics.md. Automated evidence is pending until workflow passes.
