@@ -1,6 +1,7 @@
 ; Deterministic integration tests use the same state, input, placement,
 ; movement and update procedures as normal play. CF=1 failure.
 testCore PROC NEAR
+    mov enhancedMode,0
     mov BYTE PTR testStep+1,'1'
     mov state,STATE_MENU
     mov menuChoice,0
@@ -186,6 +187,7 @@ tc_full:
     jc tc_fail
     mov enemyHP[0],2
     mov enemyType[0],1
+    mov enemyReveal[0],1
     mov enemyPos[0],1
     call attackEnemies
     cmp enemyHP[0],0

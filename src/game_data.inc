@@ -1,6 +1,7 @@
 ; Contiguous resettable mutable state, parallel fixed-size arrays.
 state DB STATE_MENU
 menuChoice DB 0
+enhancedMode DB 1
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
@@ -20,12 +21,16 @@ enemyHP DW ENEMY_MAX DUP(0)
 enemyType DB ENEMY_MAX DUP(0)
 enemyPos DB ENEMY_MAX DUP(0)
 enemyWait DB ENEMY_MAX DUP(0)
+enemyReveal DB ENEMY_MAX DUP(0)
+enemySlow DB ENEMY_MAX DUP(0)
 defType DB DEF_MAX DUP(0)
 defCell DB DEF_MAX DUP(0)
 defCool DB DEF_MAX DUP(0)
+defLevel DB DEF_MAX DUP(0)
 resetEnd LABEL BYTE
 
 numberBuf DB '00000',0
+testBuildWave DB 0
 testStep DB '00','$'
 frameTitle DB 'TITLE.RAW',0
 frameHelp DB 'HELP.RAW',0
@@ -33,6 +38,18 @@ frameGame DB 'FRAME.RAW',0
 framePause DB 'PAUSE.RAW',0
 frameLose DB 'LOSE.RAW',0
 frameWin DB 'WIN.RAW',0
+frameAdvanced DB 'ADV.RAW',0
+frameBoss DB 'BOSS.RAW',0
+modeCore DB 'MODE CORE - E TOGGLE',0
+modeAdvanced DB 'MODE ENHANCED - E TOGGLE',0
+helpAdvanced DB 'E MENU TOGGLE - 4 IDS75 5 HNY125',0
+helpUpgrade DB 'U UPGRADE 75 - SELECT TOWER CELL',0
+aFW DB '1 FW50',0
+aAV DB '2 AV100',0
+aIPS DB '3 IPS150',0
+aIDS DB '4 IDS75',0
+aHoney DB '5 HNY125',0
+aFooter DB 'ARROWS ENTER DEPLOY U UPGRADE P PAUSE ESC',0
 title1 DB 'FIREWALL',0
 title2 DB 'FORTRESS',0
 tagLine DB 'DEFEND  DETECT  SURVIVE',0

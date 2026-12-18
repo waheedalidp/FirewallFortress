@@ -23,18 +23,38 @@ sp_slot:
     jbe sp_count
     mov cl,3
 sp_count:
+    cmp enhancedMode,1
+    jne sp_choose
+    cmp wave,5
+    jne sp_advanced_count
+    cmp remaining,1
+    jne sp_advanced_count
+    mov di,4
+    jmp sp_assigned
+sp_advanced_count:
+    cmp wave,3
+    jb sp_choose
+    mov cl,4
+sp_choose:
     mov al,spawned
     xor ah,ah
     div cl
     mov al,ah
     xor ah,ah
     mov di,ax
+sp_assigned:
     mov al,typeHP[di]
     xor ah,ah
     mov enemyHP[bx],ax
     mov ax,di
     inc al
     mov enemyType[si],al
+    mov enemyReveal[si],1
+    cmp al,4
+    jne sp_visible
+    mov enemyReveal[si],0
+sp_visible:
+    mov enemySlow[si],0
     mov enemyPos[si],0
     mov enemyWait[si],1
     dec remaining
@@ -82,6 +102,14 @@ me_step:
     jmp me_next
 me_delay:
     mov al,typeSpeed[di]
+    cmp enemySlow[si],0
+    je me_normal_delay
+    add al,2
+    cmp enemySlow[si],2
+    jne me_normal_delay
+    inc al
+me_normal_delay:
+    mov enemySlow[si],0
     mov enemyWait[si],al
 me_next:
     inc si

@@ -17,3 +17,7 @@
 ## Unreleased — Phases 04–11
 - Integrate menu and instructions, grid/cursor/path, enemy and tower pools, range/cooldowns, HP and economy, five waves, pause, restart, win/loss and clean exit.
 - Add deterministic integration checks and real captures for six screens in both emulators.
+
+## Unreleased — Phase 12
+- Add selectable enhanced mode with IDS, Honeypot, Spyware, Ransomware boss and one tower upgrade.
+- Keep Core mode and perform both complete five-wave playthroughs in CI, with direct optional-feature assertions and enhanced VGA captures.

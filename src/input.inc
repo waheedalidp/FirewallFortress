@@ -29,6 +29,11 @@ hk_dispatch:
     je hk_pause
     jmp hk_end
 hk_menu:
+    cmp al,'E'
+    jne hk_menu_normal
+    xor enhancedMode,1
+    ret
+hk_menu_normal:
     cmp al,27
     je hk_exit
     cmp ah,48h
@@ -77,10 +82,20 @@ hk_play:
     je hk_set_pause
     cmp al,13
     je hk_deploy
+    cmp al,'U'
+    jne hk_select
+    call upgradeDefense
+    ret
+hk_select:
     cmp al,'1'
     jb hk_moves
     cmp al,'3'
+    jbe hk_slot_valid
+    cmp enhancedMode,1
+    jne hk_moves
+    cmp al,'5'
     ja hk_moves
+hk_slot_valid:
     sub al,'0'
     mov selected,al
     ret

@@ -30,3 +30,6 @@ The executable tests corner pixels, rejected coordinates, rectangle clipping, ze
 
 ## Phases 04–11 core integration
 The `/TEST` route runs deterministic integration assertions and a full five-wave playthrough using actual state logic/purchases. Six distinct VGA state exports are validated by host landmarks. CI success is required. Interactive human demo and sustained performance remain final QA items.
+
+## Phase 12 advanced integration
+`/TEST` additionally checks hidden enemy exclusion/reveal, range/damage upgrade, duplicate upgrade rejection, Honeypot delay without damage, final boss generation and complete legal Enhanced victory. Native ADV and BOSS screen exports are checked alongside the six Core screens. The run must emit FF_ADV_OK for both emulators.
