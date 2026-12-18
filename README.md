@@ -8,10 +8,10 @@ An original cybersecurity-themed tower-defense mini-game for Air University Kara
 - Intel 8086-compatible 16-bit assembly, DOS real mode, VGA Mode 13h (320×200, 256 colors).
 - Three core defenses: Firewall, Antivirus, IPS; three core enemy types: Virus, Worm, Trojan.
 - Five progressive waves, keyboard placement cursor, score, credits, server HP, pause/resume, victory, Game Over, restart and clean exit.
-- Enhanced mode: IDS, Honeypot, Spyware, Ransomware boss and one upgrade per tower. Planned for later only: sound, animations, persistent high score.
+- Enhanced mode: IDS, Honeypot, Spyware, Ransomware boss and one upgrade per tower. Nonblocking PC speaker cues (M toggles), animated route, separate saved high scores for Core and Enhanced modes.
 
 ## Status
-Phase 12 — playable Core and Enhanced modes. E toggles mode at the title menu. FORTRESS.EXE starts the game menu. /TEST exercises graphics plus the actual core game rules, including a five-wave victory, and captures all six real VGA screens. Build status is determined by CI. Do not substitute Irvine32 or a high-level game engine.
+Version 1.0 — Core and Enhanced modes. E toggles mode at the title menu, M toggles sound. FORTRESS.EXE starts the game menu. /TEST exercises both five-wave playthroughs, persistence, speaker control and captures nine real VGA screens. CI also drives actual keyboard navigation in DOSBox. Build status is determined by CI. Do not substitute Irvine32 or a high-level engine.
 
 ## Repository
 | Location | Purpose |
@@ -25,4 +25,7 @@ Phase 12 — playable Core and Enhanced modes. E toggles mode at the title menu.
 
 Read [requirements](docs/requirements.md), [architecture](docs/architecture.md), [visual design](docs/visual-design.md), [roadmap](docs/roadmap.md), [toolchain](docs/toolchain.md) and the [acceptance checklist](tests/README.md).
 
-Each phase is proposed through a separate branch/PR and must meet its documented acceptance criteria before it is merged. Optional features must never block the core release.
+Development milestones are integrated through tested PRs. Optional features must never block the core release.
+
+## Final delivery
+See [user guide](docs/final/user-guide.md), [report](docs/final/report.md), [demo guide](docs/final/demo.md), [viva guide](docs/final/viva.md) and [verification](docs/final/verification.md). Download the executable and evidence from the successful Actions artifact. Group members must enter their own names and roll numbers before submission. Do not distribute the toolchain.

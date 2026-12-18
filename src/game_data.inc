@@ -5,7 +5,18 @@ enhancedMode DB 1
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
+soundEnabled DB 1
+soundActive DB 0
+soundTick DW 0
+bestCore DW 0
+bestEnhanced DW 0
+scorePath DW OFFSET scoreFile
+scoreFile DB 'FFSCORE.DAT',0
+testScoreFile DB 'FFTEST.DAT',0
+scoreBuffer DW 0,0,0
+scoreExtra DB 0
 resetBegin LABEL BYTE
+animationFrame DB 0
 serverHP DW 0
 credits DW 0
 score DW 0
@@ -29,6 +40,11 @@ defCool DB DEF_MAX DUP(0)
 defLevel DB DEF_MAX DUP(0)
 resetEnd LABEL BYTE
 
+framePulse DB 'PULSE.RAW',0
+bestLabel DB 'BEST',0
+soundLabel DB 'SOUND M',0
+soundOn DB 'ON',0
+soundOff DB 'OFF',0
 numberBuf DB '00000',0
 testBuildWave DB 0
 testStep DB '00','$'
@@ -57,7 +73,7 @@ menuStart DB 'START GAME',0
 menuHelp DB 'INSTRUCTIONS',0
 menuExit DB 'EXIT TO DOS',0
 brand DB 'COAL LAB CS 226L - AIR UNIVERSITY',0
-keyMenu DB 'UP/DOWN - ENTER SELECT',0
+keyMenu DB 'UP/DOWN ENTER - M SOUND',0
 helpTitle DB 'INSTRUCTIONS',0
 help1 DB 'PROTECT THE SERVER THROUGH 5 WAVES',0
 help2 DB 'ARROWS OR WASD - MOVE CURSOR',0
@@ -66,7 +82,7 @@ help4 DB '3 IPS 150 - ENTER DEPLOY',0
 help5 DB 'DEFEAT THREATS TO EARN CREDITS',0
 help6 DB 'P PAUSE/RESUME - ESC MENU',0
 help7 DB 'PLACE DEFENSES BESIDE THE PATH',0
-help8 DB 'VIRUS - WORM - TROJAN',0
+help8 DB 'M SOUND - VIRUS WORM TROJAN',0
 helpBack DB 'ESC / ENTER - BACK',0
 hudScore DB 'SCORE',0
 hudHP DB 'HP',0

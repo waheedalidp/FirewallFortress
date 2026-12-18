@@ -1,0 +1,23 @@
+flowchart TD
+ A([Start]) --> B[Initialize DS, VGA, best scores]
+ B --> C[Title / instructions]
+ C -->|Enter Start| D[Reset HP, credits, score, arrays, timing]
+ C -->|Esc or Exit| Z[Speaker off, text mode 03h, DOS exit]
+ D --> E[Poll keyboard]
+ E -->|Esc| C
+ E -->|P| F[Paused: poll keyboard only]
+ F -->|P resume, rebase timer| E
+ F -->|Esc| C
+ E -->|Tick due| G[Spawn, move, clamp HP, attack, reward]
+ E -->|No tick| E
+ G --> H{Server HP zero?}
+ H -->|Yes| J[Game Over, save best]
+ H -->|No| I{Wave cleared?}
+ I -->|No| E
+ I -->|Yes, waves remain| K[Next wave] --> E
+ I -->|Yes, wave 5| L[Victory, save best]
+ J --> M{Restart / menu / exit}
+ L --> M
+ M -->|Enter| D
+ M -->|Esc| C
+ M -->|X| Z

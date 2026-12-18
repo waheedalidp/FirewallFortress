@@ -130,6 +130,20 @@ drawMenu PROC NEAR
 dm_core_mode:
     FF_TEXT 100,84,modeCore,C_GRAY
 dm_mode_done:
+    FF_TEXT 8,43,bestLabel,C_CYAN
+    call currentBest
+    mov cx,8
+    mov dx,54
+    mov bl,C_WHITE
+    call drawValue
+    FF_TEXT 260,43,soundLabel,C_CYAN
+    cmp soundEnabled,1
+    jne dm_sound_off
+    FF_TEXT 260,54,soundOn,C_GREEN
+    jmp dm_sound_done
+dm_sound_off:
+    FF_TEXT 260,54,soundOff,C_GRAY
+dm_sound_done:
     FF_RECT 86,92,148,62,C_NAVY
     mov al,menuChoice
     cmp al,0
@@ -225,6 +239,15 @@ dg_path:
     mov cx,4
     mov si,4
     mov bl,C_PATH_EDGE
+    mov bx,di
+    and bx,1
+    cmp bl,animationFrame
+    jne dg_path_dim
+    mov bl,C_CYAN
+    jmp dg_path_paint
+dg_path_dim:
+    mov bl,C_PATH_EDGE
+dg_path_paint:
     call gfxFillRect
     inc di
     jmp dg_path
@@ -460,6 +483,12 @@ dr_final_score:
     call drawValue
     FF_TEXT 78,115,endHelp,C_YELLOW
     FF_TEXT 123,132,endExit,C_WHITE
+    FF_TEXT 70,96,bestLabel,C_CYAN
+    call currentBest
+    mov cx,100
+    mov dx,96
+    mov bl,C_YELLOW
+    call drawValue
 dr_done:
     ret
 drawState ENDP

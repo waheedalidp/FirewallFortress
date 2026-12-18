@@ -14,7 +14,7 @@ jobs:
       - name: Install emulators and build prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential dosbox dosbox-x xvfb xauth
+          sudo apt-get install -y build-essential dosbox dosbox-x xvfb xauth xdotool imagemagick python3-pil
       - name: Build pinned MASM-compatible assembler
         run: |
           git clone --depth 1 --branch v2.20 https://github.com/Baron-von-Riedesel/JWasm.git "$RUNNER_TEMP/jwasm"
@@ -27,11 +27,13 @@ jobs:
         run: bash scripts/build.sh
       - name: Verify 8086 restriction and emulator smoke tests
         run: bash scripts/test-smoke.sh
+      - name: Exercise live keyboard and menu
+        run: timeout 120s xvfb-run -a bash scripts/test-keyboard.sh
       - name: Upload smoke executable and evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase12-enhanced
+          name: firewall-fortress-v1.0
           path: |
             build/FORTRESS.EXE
             build/FORTRESS.LST
@@ -40,4 +42,7 @@ jobs:
             build/*/RESULT.TXT
             build/*/*.RAW
             build/*.png
+            build/keyboard/*.png
+            build/keyboard/*TXT
+            build/keyboard/emulator.log
           if-no-files-found: warn

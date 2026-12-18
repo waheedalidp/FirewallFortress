@@ -21,3 +21,8 @@
 ## Unreleased — Phase 12
 - Add selectable enhanced mode with IDS, Honeypot, Spyware, Ransomware boss and one tower upgrade.
 - Keep Core mode and perform both complete five-wave playthroughs in CI, with direct optional-feature assertions and enhanced VGA captures.
+
+## v1.0 — Phases 13–15
+- Add independent persistent best scores, optional nonblocking PC speaker cues and animated route markers.
+- Verify isolated file round-trip, invalid data, speaker gate and timing, pause and restart, defense-pool and score boundaries, and live keyboard navigation.
+- Package source, executable, final guides and actual VGA captures. Course-specific MASM/TASM check remains a physical-lab acceptance item.
