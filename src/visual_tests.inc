@@ -95,8 +95,26 @@ testVisual PROC NEAR
     call resetGame
     cmp credits,300
     jne tv_fail
+    mov visualPhase,1
+    mov bl,C_BG
+    call gfxClear
+    mov ax,10
+    mov dx,10
+    mov cx,30
+    mov si,30
+    call drawIPSAnimation
+    push es
+    mov ax,SEG frameBuffer
+    mov es,ax
+    cmp BYTE PTR es:[320*14+14],C_WHITE
+    jne tv_pixel_fail
+    cmp BYTE PTR es:[320*20+20],C_WHITE
+    jne tv_pixel_fail
+    pop es
     clc
     ret
+tv_pixel_fail:
+    pop es
 tv_fail:
     stc
     ret

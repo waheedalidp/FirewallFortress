@@ -191,6 +191,9 @@ dar_pixel:
     mov bl,C_ORANGE
 dar_draw:
     call gfxLine
+    cmp defType[di],3
+    jne dar_done
+    call drawIPSAnimation
 dar_done:
     pop si
     pop dx

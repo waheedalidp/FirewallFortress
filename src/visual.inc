@@ -100,7 +100,7 @@ db_h:
     xor di,di
 db_chip:
     cmp di,200
-    jae db_path_begin
+    jae db_board_components
     mov ax,di
     call cellToPixel
     add ax,2
@@ -119,6 +119,20 @@ db_chip:
     call gfxFillRect
     add di,3
     jmp db_chip
+db_board_components:
+    mov di,9
+db_component_loop:
+    cmp di,200
+    jae db_path_begin
+    mov ax,di
+    call cellToPixel
+    add ax,2
+    add dx,2
+    mov si,OFFSET ArtChip
+    mov cx,12
+    call artBlit
+    add di,17
+    jmp db_component_loop
 db_path_begin:
     xor di,di
 db_path:
@@ -468,3 +482,89 @@ bvd_done:
     pop ax
     ret
 buildVisualDue ENDP
+
+; Short rotating IPS muzzle and cyan pulse move along the real attack line.
+; AX/DX = tower center, CX/SI = actual target center. Purely visual.
+drawIPSAnimation PROC NEAR
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    mov aimX,ax
+    mov aimY,dx
+    sub cx,ax
+    sub si,dx
+    mov aimDX,cx
+    mov aimDY,si
+    ; Make barrel end 4 pixels toward the dominant target direction.
+    mov di,cx
+    or di,di
+    jns dia_absx
+    neg di
+dia_absx:
+    mov bp,si
+    or bp,bp
+    jns dia_absy
+    neg bp
+dia_absy:
+    cmp di,bp
+    jae dia_scale
+    mov di,bp
+dia_scale:
+    or di,di
+    jz dia_done
+    mov ax,aimDX
+    shl ax,1
+    shl ax,1
+    cwd
+    idiv di
+    add ax,aimX
+    mov cx,ax
+    mov ax,aimDY
+    shl ax,1
+    shl ax,1
+    cwd
+    idiv di
+    add ax,aimY
+    mov si,ax
+    mov ax,aimX
+    mov dx,aimY
+    mov bl,C_WHITE
+    mov lineStyle,0
+    call gfxLine
+    ; Projectile trail point from 1/4 to 4/4 of actual attack distance.
+    xor bx,bx
+    mov bl,visualPhase
+    inc bx
+    cmp bx,4
+    jbe dia_phase
+    mov bx,4
+dia_phase:
+    mov ax,aimDX
+    imul bx
+    sar ax,1
+    sar ax,1
+    add ax,aimX
+    mov di,ax
+    mov ax,aimDY
+    imul bx
+    sar ax,1
+    sar ax,1
+    add ax,aimY
+    mov dx,ax
+    mov ax,di
+    mov bl,C_WHITE
+    call gfxPutPixel
+dia_done:
+    pop bp
+    pop di
+    pop si
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+drawIPSAnimation ENDP

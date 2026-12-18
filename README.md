@@ -36,3 +36,5 @@ V1.1 uses a separate RAM frame buffer; at very low emulator cycles increase DOSB
 Original 12x12 pixel sprites, beveled directional road, cached circuitry, true fractional health bars, interpolated enemy motion, moving tracer patterns, placement highlights, credit pops and selected range outline. Normal combat and wave balance remain unchanged.
 
 Press D at the title to choose Normal (300 credits), Easy (450) or Hard (225). Only Normal records a best score. Use Space to launch waves at your own pace.
+
+IPS has an aimed muzzle and a bright moving shot highlight; damage resolution remains deterministic at fire time.
