@@ -32,6 +32,7 @@ for emulator in dosbox dosbox-x; do
   grep -qx FF_CORE_OK "build/${emulator}-result.txt"
   grep -qx FF_ADV_OK "build/${emulator}-result.txt"
   grep -qx FF_POLISH_OK "build/${emulator}-result.txt"
+  grep -qx FF_UX_OK "build/${emulator}-result.txt"
   ! grep -q FAIL "build/${emulator}-result.txt"
   python3 scripts/verify-core-frames.py "$dir" "build/${emulator}"
 done

@@ -82,6 +82,11 @@ hk_help:
     je hk_to_menu
     ret
 hk_play:
+    cmp al,32
+    jne hk_play_normal
+    call launchWave
+    ret
+hk_play_normal:
     cmp al,27
     je hk_to_menu
     cmp al,'P'
@@ -91,7 +96,11 @@ hk_play:
     cmp al,'U'
     jne hk_select
     call upgradeDefense
-    jc hk_invalid
+    jnc hk_upgrade_ok
+    mov statusCode,8
+    jmp hk_invalid
+hk_upgrade_ok:
+    mov statusCode,7
     mov ax,950
     call soundCue
     ret
@@ -107,6 +116,7 @@ hk_select:
 hk_slot_valid:
     sub al,'0'
     mov selected,al
+    mov statusCode,0
     ret
 hk_deploy:
     call deployDefense
@@ -140,21 +150,25 @@ hk_left:
     cmp cursorX,0
     je hk_ret
     dec cursorX
+    mov statusCode,0
     ret
 hk_right:
     cmp cursorX,19
     jae hk_ret
     inc cursorX
+    mov statusCode,0
     ret
 hk_up:
     cmp cursorY,0
     je hk_ret
     dec cursorY
+    mov statusCode,0
     ret
 hk_down:
     cmp cursorY,9
     jae hk_ret
     inc cursorY
+    mov statusCode,0
     ret
 hk_set_pause:
     call speakerStop

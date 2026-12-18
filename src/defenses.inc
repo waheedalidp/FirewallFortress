@@ -1,5 +1,56 @@
-; Placement validates origin, path/occupancy, cost and pool capacity.
-; CF=1 rejected. No mutation before every check succeeds.
+; Check selected cell without modifying game state.
+; AL=0 valid, 1 route, 2 occupied, 3 cost, 4 pool full, 5 invalid.
+; Success returns DI=cell SI=free record DX=cost; BX scratch.
+checkPlacement PROC NEAR
+    mov al,5
+    cmp cursorX,20
+    jae cp_fail
+    cmp cursorY,10
+    jae cp_fail
+    cmp selected,1
+    jb cp_fail
+    cmp selected,DEF_TYPES
+    ja cp_fail
+    cmp enhancedMode,1
+    je cp_type_ok
+    cmp selected,3
+    ja cp_fail
+cp_type_ok:
+    call cursorToCell
+    xor ah,ah
+    mov di,ax
+    mov al,1
+    cmp board[di],0FFh
+    je cp_fail
+    mov al,2
+    cmp board[di],0
+    jne cp_fail
+    xor bx,bx
+    mov bl,selected
+    dec bx
+    shl bx,1
+    mov dx,defCost[bx]
+    mov al,3
+    cmp credits,dx
+    jb cp_fail
+    xor si,si
+    mov al,4
+cp_slot:
+    cmp si,DEF_MAX
+    jae cp_fail
+    cmp defType[si],0
+    je cp_ok
+    inc si
+    jmp cp_slot
+cp_ok:
+    xor al,al
+    clc
+    ret
+cp_fail:
+    stc
+    ret
+checkPlacement ENDP
+
 deployDefense PROC NEAR
     push ax
     push bx
@@ -7,40 +58,8 @@ deployDefense PROC NEAR
     push dx
     push si
     push di
-    cmp cursorX,20
-    jae dd_fail
-    cmp cursorY,10
-    jae dd_fail
-    cmp selected,1
-    jb dd_fail
-    cmp selected,DEF_TYPES
-    ja dd_fail
-    cmp enhancedMode,1
-    je dd_type_ok
-    cmp selected,3
-    ja dd_fail
-dd_type_ok:
-    call cursorToCell
-    xor ah,ah
-    mov di,ax
-    cmp board[di],0
-    jne dd_fail
-    xor bx,bx
-    mov bl,selected
-    dec bx
-    shl bx,1
-    mov dx,defCost[bx]
-    cmp credits,dx
-    jb dd_fail
-    xor si,si
-dd_slot:
-    cmp si,DEF_MAX
-    jae dd_fail
-    cmp defType[si],0
-    je dd_place
-    inc si
-    jmp dd_slot
-dd_place:
+    call checkPlacement
+    jc dd_fail
     sub credits,dx
     mov al,selected
     mov board[di],al
@@ -49,9 +68,11 @@ dd_place:
     mov defCell[si],al
     mov defCool[si],0
     mov defLevel[si],1
+    mov statusCode,6
     clc
     jmp dd_done
 dd_fail:
+    mov statusCode,al
     stc
 dd_done:
     pop di
@@ -76,6 +97,7 @@ attackEnemies PROC NEAR
 at_def:
     cmp di,DEF_MAX
     jae at_done
+    mov defFlash[di],0
     cmp defType[di],0
     je at_next
     cmp defCool[di],0
@@ -111,6 +133,14 @@ at_enemy:
 at_base_range:
     cmp ax,cx
     ja at_try_next
+    ; Record the actual target cell for one simulation tick of visual feedback.
+    push bx
+    xor bx,bx
+    mov bl,enemyPos[si]
+    mov al,pathCells[bx]
+    mov defTarget[di],al
+    mov defFlash[di],1
+    pop bx
     cmp defType[di],5
     jne at_damage
     mov al,defLevel[di]

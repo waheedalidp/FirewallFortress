@@ -1,7 +1,7 @@
 ; Contiguous resettable mutable state, parallel fixed-size arrays.
 state DB STATE_MENU
 menuChoice DB 0
-enhancedMode DB 1
+enhancedMode DB 0
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
@@ -17,6 +17,10 @@ scoreBuffer DW 0,0,0
 scoreExtra DB 0
 resetBegin LABEL BYTE
 animationFrame DB 0
+preparing DB 0
+statusCode DB 0
+defFlash DB DEF_MAX DUP(0)
+defTarget DB DEF_MAX DUP(0)
 serverHP DW 0
 credits DW 0
 score DW 0
@@ -40,7 +44,28 @@ defCool DB DEF_MAX DUP(0)
 defLevel DB DEF_MAX DUP(0)
 resetEnd LABEL BYTE
 
+previewResult DB 0
+framePrep DB 'PREP.RAW',0
+frameBlocked DB 'BLOCK.RAW',0
+frameShot DB 'SHOT.RAW',0
 framePulse DB 'PULSE.RAW',0
+hudBuild DB 'BUILD',0
+hudLive DB 'LIVE',0
+hintBuild DB 'ENTER PLACE - SPACE START WAVE - P PAUSE',0
+hintLive DB 'ARROWS MOVE - ENTER PLACE - P PAUSE - ESC',0
+hintPlaced DB 'PLACED - AUTO ATTACK',0
+hintActivePlaced DB 'DEFENSE PLACED - AUTO ATTACK',0
+hintRoad DB 'BLOCKED - MOVE OFF PATH',0
+hintOccupied DB 'OCCUPIED - MOVE OR U UPGRADE',0
+hintOccupiedCore DB 'OCCUPIED - CHOOSE EMPTY CELL',0
+hintReadyEnhanced DB 'ENTER PLACE - U UPGRADE 75',0
+hintMoney DB 'NEED CREDITS - PICK CHEAPER',0
+hintFull DB 'DEFENSE LIMIT REACHED',0
+hintInvalid DB 'INVALID SELECTION OR CELL',0
+hintUpgrade DB 'UPGRADED - RANGE AND POWER',0
+hintNoUpgrade DB 'UPGRADE 75 - LEVEL 2 MAX',0
+hintEnemy DB 'RED THREATS - GREEN SERVER - GREEN CURSOR',0
+hintReady DB 'ARROWS MOVE - ENTER PLACE',0
 bestLabel DB 'BEST',0
 soundLabel DB 'SOUND M',0
 soundOn DB 'ON',0
@@ -75,20 +100,20 @@ menuExit DB 'EXIT TO DOS',0
 brand DB 'COAL LAB CS 226L - AIR UNIVERSITY',0
 keyMenu DB 'UP/DOWN ENTER - M SOUND',0
 helpTitle DB 'INSTRUCTIONS',0
-help1 DB 'PROTECT THE SERVER THROUGH 5 WAVES',0
-help2 DB 'ARROWS OR WASD - MOVE CURSOR',0
+help1 DB 'PROTECT GREEN SERVER FROM 5 WAVES',0
+help2 DB 'ARROWS/WASD - MOVE - GREEN VALID RED BLOCK',0
 help3 DB '1 FIREWALL 50 - 2 ANTIVIRUS 100',0
-help4 DB '3 IPS 150 - ENTER DEPLOY',0
-help5 DB 'DEFEAT THREATS TO EARN CREDITS',0
+help4 DB '3 IPS 150 - ENTER PLACE - SPACE START',0
+help5 DB 'BUILD FIRST - TOWERS ATTACK AUTOMATICALLY',0
 help6 DB 'P PAUSE/RESUME - ESC MENU',0
-help7 DB 'PLACE DEFENSES BESIDE THE PATH',0
-help8 DB 'M SOUND - VIRUS WORM TROJAN',0
+help7 DB 'YELLOW PATH DOTS SHOW SELECTED TOWER RANGE',0
+help8 DB 'M SOUND - SPACE STARTS EACH NEXT WAVE',0
 helpBack DB 'ESC / ENTER - BACK',0
 hudScore DB 'SCORE',0
 hudHP DB 'HP',0
 hudWave DB 'WAVE',0
 hudCR DB 'CR',0
-gameFW DB '1 FW 50',0
+gameFW DB '1 FIREWALL 50',0
 gameAV DB '2 AV 100',0
 gameIPS DB '3 IPS 150',0
 gameFooter DB 'ARROWS MOVE ENTER DEPLOY P PAUSE ESC MENU',0
@@ -99,3 +124,6 @@ winTitle DB 'SERVER SECURED',0
 finalScore DB 'FINAL SCORE',0
 endHelp DB 'ENTER PLAY AGAIN - ESC MENU',0
 endExit DB 'X EXIT TO DOS',0
+
+spacePrompt DB 'SPACE START',0
+livePrompt DB 'P PAUSE ESC',0

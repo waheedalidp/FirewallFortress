@@ -201,6 +201,8 @@ drawHelp ENDP
 drawGame PROC NEAR
     mov bl,C_BG
     call gfxClear
+    call checkPlacement
+    mov previewResult,al
     ; 20 by 10 board, actual route array, not a painted preview.
     mov bp,16
 dg_v:
@@ -241,7 +243,7 @@ dg_path:
     mov bl,C_PATH_EDGE
     mov bx,di
     and bx,1
-    cmp bl,animationFrame
+    cmp bl,0
     jne dg_path_dim
     mov bl,C_CYAN
     jmp dg_path_paint
@@ -252,6 +254,7 @@ dg_path_paint:
     inc di
     jmp dg_path
 dg_def_begin:
+    call drawRangePreview
     xor di,di
 dg_def:
     cmp di,DEF_MAX
@@ -285,6 +288,28 @@ dg_def_honey:
     mov si,OFFSET spriteHoney
 dg_def_sprite:
     call gfxSprite8
+    cmp defFlash[di],0
+    je dg_no_flash
+    push ax
+    push dx
+    ; Small muzzle flash by the tower and contact spark at the actual target.
+    sub ax,2
+    sub dx,2
+    mov cx,3
+    mov si,3
+    mov bl,C_YELLOW
+    call gfxFillRect
+    mov al,defTarget[di]
+    call cellToPixel
+    add ax,12
+    add dx,4
+    mov cx,3
+    mov si,3
+    mov bl,C_ORANGE
+    call gfxFillRect
+    pop dx
+    pop ax
+dg_no_flash:
     cmp defLevel[di],2
     jne dg_def_next
     sub dx,2
@@ -358,13 +383,17 @@ dg_server:
     FF_RECT 305,65,14,14,C_DARKGREEN
     FF_RECT 307,67,10,3,C_GREEN
     FF_RECT 307,72,10,3,C_GREEN
-    ; Yellow cursor border at current live coordinate.
+    ; Green cursor means affordable free cell; red means blocked or unavailable.
     call cursorToCell
     call cellToPixel
     mov bp,ax
     mov cx,16
     mov si,1
-    mov bl,C_YELLOW
+    mov bl,C_GREEN
+    cmp previewResult,0
+    je dg_cursor_color
+    mov bl,C_RED
+dg_cursor_color:
     call gfxFillRect
     add dx,15
     call gfxFillRect
@@ -394,16 +423,28 @@ dg_server:
     mov si,7
     mov bl,C_GREEN
     call gfxFillRect
-    FF_TEXT 158,4,hudWave,C_CYAN
+    mov ax,serverHP
+    mov cx,108
+    mov dx,4
+    mov bl,C_WHITE
+    call drawValue
+    FF_TEXT 154,4,hudWave,C_CYAN
     mov bh,wave
     add bh,'0'
-    mov ax,188
+    mov ax,180
     mov dx,4
     mov bl,C_WHITE
     call gfxGlyph
-    FF_TEXT 228,4,hudCR,C_YELLOW
+    cmp preparing,1
+    jne dg_live
+    FF_TEXT 195,4,hudBuild,C_GREEN
+    jmp dg_mode_label_done
+dg_live:
+    FF_TEXT 195,4,hudLive,C_ORANGE
+dg_mode_label_done:
+    FF_TEXT 234,4,hudCR,C_YELLOW
     mov ax,credits
-    mov cx,247
+    mov cx,253
     mov dx,4
     mov bl,C_YELLOW
     call drawValue
@@ -413,6 +454,7 @@ dg_server:
     cmp enhancedMode,1
     jne dg_core_slots
     call drawAdvancedSlots
+    call drawFooter
     ret
 dg_core_slots:
     FF_RECT 2,178,104,12,C_GRID
@@ -433,11 +475,17 @@ dg_labels:
     FF_TEXT 6,181,gameFW,C_YELLOW
     FF_TEXT 112,181,gameAV,C_GREEN
     FF_TEXT 218,181,gameIPS,C_CYAN
-    FF_TEXT 4,192,gameFooter,C_GRAY
+    call drawFooter
     ret
 drawGame ENDP
 
 drawState PROC NEAR
+    call composeState
+    call gfxPresent
+    ret
+drawState ENDP
+
+composeState PROC NEAR
     cmp state,STATE_MENU
     jne dr_help
     call drawMenu
@@ -491,7 +539,7 @@ dr_final_score:
     call drawValue
 dr_done:
     ret
-drawState ENDP
+composeState ENDP
 
 drawAdvancedSlots PROC NEAR
     FF_RECT 1,178,62,12,C_GRID
@@ -515,6 +563,124 @@ drawAdvancedSlots PROC NEAR
     FF_TEXT 131,181,aIPS,C_CYAN
     FF_TEXT 195,181,aIDS,C_PURPLE
     FF_TEXT 259,181,aHoney,C_ORANGE
-    FF_TEXT 4,192,aFooter,C_GRAY
     ret
 drawAdvancedSlots ENDP
+
+; During build time, highlight only route cells within the chosen tower range.
+; This uses the actual squared-distance function and the same placement gate.
+drawRangePreview PROC NEAR
+    cmp preparing,1
+    jne rp_done
+    cmp previewResult,0
+    jne rp_done
+    push bp
+    push di
+    push bx
+    xor bx,bx
+    mov bl,selected
+    dec bx
+    shl bx,1
+    mov bp,defRange[bx]
+    xor di,di
+rp_loop:
+    cmp di,PATH_LEN
+    jae rp_pop
+    call cursorToCell
+    mov ah,pathCells[di]
+    call cellDist2
+    cmp ax,bp
+    ja rp_next
+    mov al,pathCells[di]
+    call cellToPixel
+    add ax,11
+    add dx,11
+    mov cx,3
+    mov si,3
+    mov bl,C_YELLOW
+    call gfxFillRect
+rp_next:
+    inc di
+    jmp rp_loop
+rp_pop:
+    pop bx
+    pop di
+    pop bp
+rp_done:
+    ret
+drawRangePreview ENDP
+
+; Persistent context-sensitive message and separate action prompt.
+drawFooter PROC NEAR
+    mov al,statusCode
+    or al,al
+    jnz df_select
+    mov al,previewResult
+df_select:
+    mov bl,C_GRAY
+    cmp al,1
+    jne df_occ
+    mov si,OFFSET hintRoad
+    mov bl,C_RED
+    jmp df_draw
+df_occ:
+    cmp al,2
+    jne df_money
+    mov si,OFFSET hintOccupiedCore
+    cmp enhancedMode,1
+    jne df_occ_color
+    mov si,OFFSET hintOccupied
+df_occ_color:
+    mov bl,C_ORANGE
+    jmp df_draw
+df_money:
+    cmp al,3
+    jne df_full
+    mov si,OFFSET hintMoney
+    mov bl,C_ORANGE
+    jmp df_draw
+df_full:
+    cmp al,4
+    jne df_invalid
+    mov si,OFFSET hintFull
+    jmp df_draw
+df_invalid:
+    cmp al,5
+    jne df_placed
+    mov si,OFFSET hintInvalid
+    mov bl,C_RED
+    jmp df_draw
+df_placed:
+    cmp al,6
+    jne df_upgrade
+    mov si,OFFSET hintPlaced
+    mov bl,C_GREEN
+    jmp df_draw
+df_upgrade:
+    cmp al,7
+    jne df_noupgrade
+    mov si,OFFSET hintUpgrade
+    mov bl,C_GREEN
+    jmp df_draw
+df_noupgrade:
+    cmp al,8
+    jne df_default
+    mov si,OFFSET hintNoUpgrade
+    mov bl,C_ORANGE
+    jmp df_draw
+df_default:
+    mov si,OFFSET hintReady
+    cmp enhancedMode,1
+    jne df_draw
+    mov si,OFFSET hintReadyEnhanced
+df_draw:
+    mov ax,4
+    mov dx,192
+    call gfxText
+    cmp preparing,1
+    jne df_live
+    FF_TEXT 240,192,spacePrompt,C_YELLOW
+    ret
+df_live:
+    FF_TEXT 240,192,livePrompt,C_CYAN
+    ret
+drawFooter ENDP

@@ -48,9 +48,32 @@ startWave PROC NEAR
     mov remaining,al
     mov spawned,0
     mov spawnDelay,0
+    mov preparing,1
+    mov statusCode,0
+    push cx
+    push si
+    xor si,si
+    mov cx,DEF_MAX
+sw_clear:
+    mov defFlash[si],0
+    inc si
+    loop sw_clear
+    pop si
+    pop cx
     pop ax
     ret
 startWave ENDP
+
+; Explicitly begin a wave, never spend player planning time.
+launchWave PROC NEAR
+    cmp preparing,1
+    jne lw_done
+    mov preparing,0
+    mov statusCode,0
+    call resetTimer
+lw_done:
+    ret
+launchWave ENDP
 
 resetTimer PROC NEAR
     push ax
@@ -105,6 +128,8 @@ tickDue ENDP
 updateGame PROC NEAR
     cmp state,STATE_PLAY
     jne ug_done
+    cmp preparing,1
+    je ug_done
     xor animationFrame,1
     cmp serverHP,0
     je ug_loss
