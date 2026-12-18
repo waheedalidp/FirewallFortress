@@ -147,12 +147,12 @@ drawLeaderboard PROC NEAR
     call screenBase
     FF_TEXT 90,18,rankTitle,C_YELLOW
     call drawModeText
-    FF_TEXT 14,45,rankHeadPos,C_CYAN
-    FF_TEXT 38,45,rankHeadName,C_CYAN
-    FF_TEXT 110,45,rankHeadTime,C_CYAN
-    FF_TEXT 155,45,rankHeadScore,C_CYAN
-    FF_TEXT 202,45,rankHeadRating,C_CYAN
-    FF_TEXT 258,45,rankHeadRank,C_CYAN
+    FF_TEXT 4,45,rankHeadPos,C_CYAN
+    FF_TEXT 31,45,rankHeadName,C_CYAN
+    FF_TEXT 164,45,rankHeadTime,C_CYAN
+    FF_TEXT 208,45,rankHeadScore,C_CYAN
+    FF_TEXT 252,45,rankHeadRating,C_CYAN
+    FF_TEXT 286,45,rankHeadRank,C_CYAN
     call boardOffset
     mov di,bx
     mov bp,0
@@ -167,13 +167,13 @@ dlb_row:
     mov ax,bp
     mov bh,al
     add bh,'1'
-    mov ax,14
+    mov ax,4
     mov dx,rowY
     mov bl,C_YELLOW
     call gfxGlyph
-    cmp leaderRows[di+9],0
+    cmp leaderRows[di+17],0
     jne dlb_filled
-    mov ax,38
+    mov ax,31
     mov dx,rowY
     mov si,OFFSET rankEmpty
     mov bl,C_GRAY
@@ -181,32 +181,32 @@ dlb_row:
     jmp dlb_next
 dlb_filled:
     lea si,leaderRows[di]
-    mov ax,38
+    mov ax,31
     mov dx,rowY
     mov bl,C_WHITE
     call gfxText
-    mov ax,WORD PTR leaderRows[di+12]
+    mov ax,WORD PTR leaderRows[di+20]
     call formatTime
-    mov ax,110
+    mov ax,164
     mov dx,rowY
     mov si,OFFSET timerText
     mov bl,C_CYAN
     call gfxText
-    mov ax,WORD PTR leaderRows[di+10]
-    mov cx,155
+    mov ax,WORD PTR leaderRows[di+18]
+    mov cx,208
     mov dx,rowY
     mov bl,C_YELLOW
     call drawValue
     xor ax,ax
-    mov al,leaderRows[di+9]
+    mov al,leaderRows[di+17]
     call formatWord
-    mov ax,202
+    mov ax,252
     mov dx,rowY
     mov si,OFFSET numberBuf+2
     mov bl,C_GREEN
     call gfxText
-    mov bh,leaderRows[di+15]
-    mov ax,258
+    mov bh,leaderRows[di+23]
+    mov ax,286
     mov dx,rowY
     mov bl,C_YELLOW
     call gfxGlyph

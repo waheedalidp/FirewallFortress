@@ -142,12 +142,74 @@ testCampaign PROC NEAR
     mov enhancedMode,0
     mov difficulty,0
     call resetGame
+    mov selected,2
+    call deployDefense
+    jc tca_fail
+    mov ax,'R'
+    call handleKey
+    cmp sellPrice,100
+    jne tca_fail
+    mov ax,'N'
+    call handleKey
+    cmp defType[0],2
+    jne tca_fail
+    mov ax,'R'
+    call handleKey
+    mov ax,'Y'
+    call handleKey
+    cmp credits,START_CREDITS
+    jne tca_fail
+    cmp board[1],0
+    jne tca_fail
+    call deployDefense
+    jc tca_fail
+    mov preparing,0
+    mov ax,'R'
+    call handleKey
+    mov ax,'Y'
+    call handleKey
+    cmp credits,START_CREDITS-30
+    jne tca_fail
+    mov enhancedMode,1
+    call resetGame
+    mov wave,4
+    call startWave
+    mov selected,2
+    call deployDefense
+    jc tca_fail
+    call upgradeDefense
+    jc tca_fail
+    mov preparing,0
+    mov ax,'R'
+    call handleKey
+    cmp sellPrice,122
+    jne tca_fail
+    mov ax,'Y'
+    call handleKey
+    cmp credits,247
+    jne tca_fail
+    mov enhancedMode,0
+    call resetGame
     mov state,STATE_WIN
     mov score,11700
     mov elapsedSeconds,240
     mov serverHP,100
     mov playerName[0],'A'
-    mov playerName[1],0
+    mov nameLength,1
+    mov al,32
+    call handleName
+    mov bp,14
+tca_long:
+    mov al,'X'
+    call handleName
+    dec bp
+    jnz tca_long
+    mov al,'Z'
+    call handleName
+    cmp nameLength,16
+    jne tca_fail
+    cmp playerName[16],0
+    jne tca_fail
     call finishMatch
     cmp rating,100
     jne tca_fail
@@ -158,6 +220,8 @@ testCampaign PROC NEAR
     mov score,10238
     mov elapsedSeconds,300
     mov serverHP,80
+    mov playerName[1],0
+    mov nameLength,1
     mov playerName[0],'B'
     call finishMatch
     cmp rating,83
@@ -168,7 +232,7 @@ testCampaign PROC NEAR
     jne tca_fail
     cmp leaderRows[0],'A'
     jne tca_fail
-    cmp leaderRows[16],'B'
+    cmp leaderRows[24],'B'
     jne tca_fail
     mov enhancedMode,1
     mov difficulty,2
@@ -177,18 +241,24 @@ testCampaign PROC NEAR
     call finishMatch
     cmp leaderPosition,1
     jne tca_fail
-    cmp leaderRows[400],'C'
+    cmp leaderRows[600],'C'
     jne tca_fail
     mov leaderPath,OFFSET leaderTest
     call saveLeaderboard
     jc tca_fail
     call clearLeaderboard
     call loadLeaderboard
+    cmp leaderRows[1],32
+    jne tca_fail
+    cmp leaderRows[15],'X'
+    jne tca_fail
+    cmp leaderRows[16],0
+    jne tca_fail
     cmp leaderRows[0],'A'
     jne tca_fail
-    cmp leaderRows[16],'B'
+    cmp leaderRows[24],'B'
     jne tca_fail
-    cmp leaderRows[400],'C'
+    cmp leaderRows[600],'C'
     jne tca_fail
     mov dx,leaderPath
     mov ah,41h

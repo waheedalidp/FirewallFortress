@@ -52,6 +52,7 @@ rg_path:
 resetGame ENDP
 
 startWave PROC NEAR
+    mov sellPending,0
     push ax
     mov al,wave
     shl al,1

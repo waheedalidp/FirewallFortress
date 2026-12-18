@@ -1,15 +1,18 @@
-FIREWALL FORTRESS v2.0 - 8086 Assembly campaign
-Extract the ZIP into C:\FF20, then in DOSBox:
-    mount c c:\ff20
+FIREWALL FORTRESS v2.1 - 8086 Assembly campaign
+Extract the ZIP into C:\FF21, then in DOSBox:
+    mount c c:\ff21
     c:
     FORTRESS.EXE
 Alt+Enter full screen. Ctrl+F12 raises DOSBox cycles if needed.
-Choose Mode and Difficulty (E and D), Start Game, enter name, Enter.
+Choose Mode and Difficulty (E and D), Start Game, enter name (16 characters including spaces), Enter.
 Core: Firewall/AV/IPS. Enhanced: also IDS/Honeypot, upgrades, boss.
 W1 FW/AV. W2 IPS + second route. W3 IDS (Enhanced).
 W4 third route + Honeypot/upgrades (Enhanced). W5 final.
 Arrows/WASD move; 1-5 select; Enter deploy; U upgrade; I inspect;
 Space launches wave; P pauses; Esc menu; M sound.
+Point at a tower and press R. Y sells, N cancels. Build refunds 100%,
+live refunds 70% rounded down, including upgrades. Shake defaults to off.
+Keep your v2.0 folder for its old leaderboard. v2.1 starts with fresh records.
 Settings K toggles brief shake. Reserved dim route cells cannot be built on.
 Tip: begin with AV near the first bends, add IPS near route joins.
 Enemy rewards: virus 50 CR, worm 75, Trojan 100, spyware 125, boss 300.
@@ -19,6 +22,6 @@ Boss 500 HP Normal; 400 Easy / 650 Hard. It adds 3 reinforcements at half HP,
 has periodic armor, and must not reach the server.
 Rating: score 40% (benchmarks Core 11700/Enhanced 13250), time 35% (240s target),
 HP 25%. Letter rank and leaderboard sort use rating, score, time and HP.
-Six local top-five categories. Victory only; defeat is F. FFRANK.DAT saves totals.
+Six local top-five categories. Victory only; defeat is F. FF21RANK.DAT saves totals.
 Planning and combat count toward time; pause excluded.
 Results only on victory/defeat; no separate per-wave result screen.

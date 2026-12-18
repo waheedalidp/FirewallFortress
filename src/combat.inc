@@ -210,6 +210,16 @@ dar_pixel:
     mov bl,C_ORANGE
 dar_draw:
     call gfxLine
+    cmp defType[di],2
+    jne dar_ips
+    cmp visualPhase,2
+    ja dar_done
+    inc dx
+    inc si
+    mov bl,C_WHITE
+    call gfxLine
+    jmp dar_done
+dar_ips:
     cmp defType[di],3
     jne dar_done
     call drawIPSAnimation

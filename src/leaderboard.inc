@@ -1,5 +1,5 @@
-; Fixed 16-byte records; six independent five-entry boards.
-; name[9], rating, score word, time word, HP, rank. Rating zero = empty.
+; Fixed 24-byte records; six independent five-entry boards.
+; name[17], rating, score word, time word, HP, rank. Rating zero = empty.
 boardIndex PROC NEAR
     xor ax,ax
     mov al,enhancedMode
@@ -13,7 +13,7 @@ boardIndex ENDP
 boardOffset PROC NEAR
     call boardIndex
     push ax
-    mov bx,80
+    mov bx,5*RANK_SIZE
     mul bx
     mov bx,ax
     pop ax
@@ -55,23 +55,23 @@ loadLeaderboard PROC NEAR
     jne ll_invalid_close
     mov ah,3Eh
     int 21h
-    cmp leaderSignature,5235h
+    cmp leaderSignature,5236h
     jne ll_invalid
     xor si,si
 ll_validate:
     cmp si,RANK_COUNT*RANK_SIZE
     jae ll_done
-    cmp leaderRows[si+9],0
+    cmp leaderRows[si+17],0
     je ll_next
-    cmp leaderRows[si+9],100
+    cmp leaderRows[si+17],100
     ja ll_invalid
-    cmp BYTE PTR leaderRows[si+8],0
+    cmp BYTE PTR leaderRows[si+16],0
     jne ll_invalid
-    cmp WORD PTR leaderRows[si+12],5999
+    cmp WORD PTR leaderRows[si+20],5999
     ja ll_invalid
-    cmp leaderRows[si+14],100
+    cmp leaderRows[si+22],100
     ja ll_invalid
-    mov al,leaderRows[si+15]
+    mov al,leaderRows[si+23]
     cmp al,'A'
     jb ll_invalid
     cmp al,'D'
@@ -85,14 +85,14 @@ ll_invalid_close:
     mov ah,3Eh
     int 21h
 ll_invalid:
-    mov leaderSignature,5235h
+    mov leaderSignature,5236h
     call clearLeaderboard
 ll_done:
     ret
 loadLeaderboard ENDP
 
 saveLeaderboard PROC NEAR
-    mov leaderSignature,5235h
+    mov leaderSignature,5236h
     mov dx,leaderPath
     xor cx,cx
     mov ah,3Ch
@@ -131,19 +131,19 @@ categoryBest ENDP
 ; Compare current result with SI record, CF=1 if strictly better.
 betterRecord PROC NEAR
     mov al,rating
-    cmp al,leaderRows[si+9]
+    cmp al,leaderRows[si+17]
     ja br_yes
     jb br_no
     mov ax,score
-    cmp ax,WORD PTR leaderRows[si+10]
+    cmp ax,WORD PTR leaderRows[si+18]
     ja br_yes
     jb br_no
     mov ax,elapsedSeconds
-    cmp ax,WORD PTR leaderRows[si+12]
+    cmp ax,WORD PTR leaderRows[si+20]
     jb br_yes
     ja br_no
     mov al,BYTE PTR serverHP
-    cmp al,leaderRows[si+14]
+    cmp al,leaderRows[si+22]
     ja br_yes
 br_no:
     clc
@@ -175,7 +175,7 @@ ir_scan_begin:
     mov cx,5
     mov leaderPosition,1
 ir_scan:
-    cmp leaderRows[si+9],0
+    cmp leaderRows[si+17],0
     je ir_insert
     call betterRecord
     jc ir_insert
@@ -191,14 +191,13 @@ ir_insert:
     mov ax,ds
     mov es,ax
     mov di,bx
-    add di,OFFSET leaderRows+79
+    add di,OFFSET leaderRows+5*RANK_SIZE-1
     mov si,di
     sub si,RANK_SIZE
     dec cx
-    shl cx,1
-    shl cx,1
-    shl cx,1
-    shl cx,1
+    mov ax,RANK_SIZE
+    mul cx
+    mov cx,ax
     std
     rep movsb
     cld
@@ -206,7 +205,7 @@ ir_insert:
     pop di
     add di,OFFSET leaderRows
     mov si,OFFSET playerName
-    mov cx,9
+    mov cx,17
     rep movsb
     mov al,rating
     stosb
