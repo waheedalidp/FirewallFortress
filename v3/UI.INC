@@ -582,7 +582,7 @@ hudMessage proc near
  val 397,11,wave,12
  mov ax,elapsed
  call formatTime
- boxx 220,54,420,24,0
+ boxx 300,54,340,24,0
  txt 226,60,clockText,15
  cmp refundLife,0
  je hmBoss
@@ -602,6 +602,8 @@ hmStatus:
 hmPlay:
  cmp playState,0
  jne hmLive
+ cmp achievement,0
+ jne hmCombo
  txt 312,60,hintTxt0,11
  ret
 hmLive:

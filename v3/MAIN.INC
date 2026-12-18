@@ -85,6 +85,8 @@ avRefund:
  je avNotice
  dec refundLife
 avNotice:
+ cmp banner,0
+ jne avEnemies
  cmp notice,0
  je avEnemies
  dec notice

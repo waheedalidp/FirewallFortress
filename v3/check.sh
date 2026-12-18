@@ -23,7 +23,7 @@ for f in p.glob('*.RAW'):
  print(f,len(b))
  im=Image.frombytes('P',(640,480),b);im.putpalette(pal);im.save(f.with_suffix('.png'))
  assert max(b)<48 and len(b)==307200
-assert len(list(p.glob('*.RAW')))==5
+assert len(list(p.glob('*.RAW')))==6
 assert 'FF3 PASS' in (p/'RESULT.TXT').read_text()
 PY
 done

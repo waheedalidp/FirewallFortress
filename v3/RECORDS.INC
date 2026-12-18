@@ -96,7 +96,7 @@ unlockBadge proc near
  mov awards[bx],1
  inc bl
  mov achievement,bl
- mov notice,18
+ mov notice,35
 ubDone:
  ret
 unlockBadge endp
@@ -262,10 +262,10 @@ computeRating PROC NEAR
     mov grade,'F'
     cmp playState,3
     jne crt_done
-    mov bx,18000
+    mov bx,12500
     cmp enhanced,1
     jne crt_score
-    mov bx,23000
+    mov bx,14000
 crt_score:
     mov ax,score
     cmp ax,bx

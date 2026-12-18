@@ -1,4 +1,5 @@
 .data
+capField db "FIELD.RAW",0
 capMain db 'MENU.RAW',0
 capGame db 'GAME.RAW',0
 capResult db 'RESULTS.RAW',0
@@ -181,7 +182,23 @@ trUpgrade:
 trStart:
  mov ax,32
  call keyInput
+ cmp playState,1
+ jne trFail
 trTick:
+ cmp mapId,0
+ jne trAdvance
+ cmp enhanced,1
+ jne trAdvance
+ cmp survival,0
+ jne trAdvance
+ cmp wave,5
+ jne trAdvance
+ cmp ticks,90
+ jne trAdvance
+ call render
+ mov dx,offset capField
+ call capture
+trAdvance:
  call stepGame
  cmp ticks,3000
  ja failTest
@@ -214,9 +231,12 @@ trFail:
  jmp failTest
 testRun endp
 matrix proc near
+ mov screenId,0
  mov mapId,0
  mov difficulty,1
 matrixLoop:
+ call initVideo
+ jc failTest
  mov enhanced,0
  mov al,mapId
  add al,'A'
