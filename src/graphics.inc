@@ -221,8 +221,13 @@ glyph_dash:
     jmp glyph_index
 glyph_plus:
     cmp cl,'+'
-    jne glyph_blank
+    jne glyph_percent
     mov cl,40
+    jmp glyph_index
+glyph_percent:
+    cmp cl,37
+    jne glyph_blank
+    mov cl,41
     jmp glyph_index
 glyph_blank:
     mov cl,36

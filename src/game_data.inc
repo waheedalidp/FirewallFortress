@@ -259,7 +259,12 @@ setTitle DB 'SETTINGS',0
 setShake DB 'K - SCREEN SHAKE',0
 setSound DB 'M - SOUND',0
 rankTitle DB 'HALL OF DEFENDERS',0
-rankHeader DB 'POS PLAYER    TIME  SCORE RATE RANK',0
+rankHeadPos DB 'POS',0
+rankHeadName DB 'PLAYER',0
+rankHeadTime DB 'TIME',0
+rankHeadScore DB 'SCORE',0
+rankHeadRating DB 'RATE',0
+rankHeadRank DB 'RANK',0
 rankEmpty DB '---',0
 rankLow DB 'LOWEST VICTORY SCORE',0
 rankBack DB 'ESC BACK  E MODE  D DIFFICULTY',0
@@ -289,11 +294,11 @@ resultKeys DB 'ENTER REPLAY  S SCORES  ESC MENU  X EXIT',0
 resultTypeLabels DW OFFSET resultVirus,OFFSET resultWorm,OFFSET resultTrojan,OFFSET resultSpy,OFFSET resultBoss
 rankNames DW OFFSET rankD,OFFSET rankC,OFFSET rankB,OFFSET rankA,OFFSET rankS
 rankD DB 'CYBER RECRUIT',0
-rankC DB 'NETWORK GUARDIAN',0
-rankB DB 'SECURITY SPECIALIST',0
+rankC DB 'NET GUARDIAN',0
+rankB DB 'SPECIALIST',0
 rankA DB 'ELITE DEFENDER',0
 rankS DB 'CYBER SENTINEL',0
-rankF DB 'SYSTEM BREACHED',0
+rankF DB 'BREACHED',0
 lockText DB 'LOCK',0
 bannerWave DB 'WAVE',0
 waveNames DW OFFSET wave1Name,OFFSET wave2Name,OFFSET wave3Name,OFFSET wave4Name,OFFSET wave5Name
@@ -310,6 +315,7 @@ unlock3 DB 'IDS UNLOCKED - SPYWARE',0
 unlock4 DB 'HNY / UPGRADES - NEW ROUTE',0
 unlock5 DB 'ALL DEFENSES READY',0
 unlockCore DB 'ALL CORE DEFENSES READY',0
+unlockCore4 DB 'THIRD ROUTE NOW ACTIVE',0
 bannerBonus DB 'WAVE CLEARED +100 CR',0
 bossWarn DB 'FINAL BOSS INCOMING',0
 bossBarText DB 'BOSS',0

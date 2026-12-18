@@ -147,7 +147,12 @@ drawLeaderboard PROC NEAR
     call screenBase
     FF_TEXT 90,18,rankTitle,C_YELLOW
     call drawModeText
-    FF_TEXT 14,45,rankHeader,C_CYAN
+    FF_TEXT 14,45,rankHeadPos,C_CYAN
+    FF_TEXT 38,45,rankHeadName,C_CYAN
+    FF_TEXT 110,45,rankHeadTime,C_CYAN
+    FF_TEXT 155,45,rankHeadScore,C_CYAN
+    FF_TEXT 202,45,rankHeadRating,C_CYAN
+    FF_TEXT 258,45,rankHeadRank,C_CYAN
     call boardOffset
     mov di,bx
     mov bp,0
@@ -281,6 +286,22 @@ dres_header:
 dres_no_pos:
     FF_TEXT 23,96,resultNoPos,C_GRAY
 dres_stats:
+    mov si,OFFSET rankF
+    cmp rankLetter,'F'
+    je dres_rank_name
+    mov si,OFFSET rankS
+    cmp rankLetter,'S'
+    je dres_rank_name
+    xor bx,bx
+    mov bl,'D'
+    sub bl,rankLetter
+    shl bx,1
+    mov si,rankNames[bx]
+dres_rank_name:
+    mov ax,21
+    mov dx,108
+    mov bl,C_YELLOW
+    call gfxText
     FF_TEXT 125,30,finalScore,C_CYAN
     mov ax,score
     mov cx,245
@@ -501,10 +522,37 @@ dbb_scan:
     je dbb_next
     FF_RECT 85,17,150,14,C_DARKRED
     FF_TEXT 89,20,bossBarText,C_RED
-    call enemyBarWidth
+    mov bx,di
+    shl bx,1
+    mov ax,enemyHP[bx]
+    mov cx,enemyMaxHP[bx]
+    or cx,cx
+    jnz dbb_max
+    mov cx,55
+dbb_max:
+    cmp ax,cx
+    jbe dbb_pct
     mov ax,cx
-    mov cx,9
+dbb_pct:
+    mov bx,100
+    mul bx
+    div cx
+    call formatWord
+    mov cx,ax
+    mov ax,210
+    mov dx,20
+    mov si,OFFSET numberBuf+2
+    mov bl,C_WHITE
+    call gfxText
+    mov bh,37
+    mov ax,228
+    mov dx,20
+    call gfxGlyph
+    mov ax,cx
+    mov cx,80
     mul cx
+    mov bx,100
+    div bx
     mov cx,ax
     mov ax,122
     mov dx,20
@@ -555,6 +603,9 @@ dwb_title:
     cmp wave,3
     jb dwb_unlock
     mov si,OFFSET unlockCore
+    cmp wave,4
+    jne dwb_unlock
+    mov si,OFFSET unlockCore4
 dwb_unlock:
     mov ax,72
     mov dx,104
