@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
-assembler="${JWASM:-jwasm}"
+assembler="${FF_ASSEMBLER:-jwasm}"
+unset JWASM
 "$assembler" -mz -Fo=build/FORTRESS.EXE -Fl=build/FORTRESS.LST src/main.asm
 test -s build/FORTRESS.EXE
 python3 - <<'PY'

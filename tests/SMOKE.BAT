@@ -6,3 +6,4 @@ goto end
 :failed
 echo FF_DOS_RETURN_FAIL>>RESULT.TXT
 :end
+exit

@@ -22,7 +22,7 @@ jobs:
           make -C "$RUNNER_TEMP/jwasm" -f GccUnix.mak -j2
           assembler="$(find "$RUNNER_TEMP/jwasm" -type f -name jwasm -executable -print -quit)"
           test -n "$assembler"
-          echo "JWASM=$assembler" >> "$GITHUB_ENV"
+          echo "FF_ASSEMBLER=$assembler" >> "$GITHUB_ENV"
       - name: Build DOS executable
         run: bash scripts/build.sh
       - name: Verify 8086 restriction and emulator smoke tests
@@ -37,4 +37,5 @@ jobs:
             build/FORTRESS.LST
             build/negative.log
             build/*-result.txt
+            build/*/RESULT.TXT
           if-no-files-found: warn
