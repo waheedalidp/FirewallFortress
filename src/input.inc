@@ -297,6 +297,11 @@ handleName PROC NEAR
     cmp al,'Z'
     ja hn_done
 hn_append:
+    cmp al,32
+    jne hn_valid
+    cmp nameLength,0
+    je hn_done
+hn_valid:
     xor bx,bx
     mov bl,nameLength
     cmp bl,16

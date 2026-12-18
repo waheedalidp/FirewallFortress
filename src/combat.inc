@@ -212,8 +212,8 @@ dar_draw:
     call gfxLine
     cmp defType[di],2
     jne dar_ips
-    cmp defFlash[di],1
-    jbe dar_done
+    cmp visualPhase,2
+    ja dar_done
     inc dx
     inc si
     mov bl,C_WHITE
