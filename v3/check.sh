@@ -27,3 +27,4 @@ assert len(list(p.glob('*.RAW')))==5
 assert 'FF3 PASS' in (p/'RESULT.TXT').read_text()
 PY
 done
+timeout 60s xvfb-run -a bash keys.sh

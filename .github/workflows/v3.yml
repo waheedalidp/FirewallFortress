@@ -1,4 +1,4 @@
-name: 8086 build and smoke
+name: V3 HD campaign checks
 on:
   pull_request:
   push:

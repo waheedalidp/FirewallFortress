@@ -122,6 +122,159 @@ tLose:
  call render
  mov dx,offset capScores
  call capture
+ call matrix
  mov dx,offset okMsg
  jmp report
 selfTest endp
+; Exercise all maps via real deployment, wave launch, upgrades and combat.
+.data
+planA db 2,45,2,65,2,2,3,87,3,107,3,67,3,92,3,112,3,132,3,154
+ db 3,94,3,114,3,134,3,152,3,151,3,150,3,149,3,148,3,147
+ db 3,95,3,96,3,97,3,98,3,99,3,54,3,55,3,56,3,57,3,58
+ db 3,59,3,88,3,89,3,90,3,91,3,68,3,69,3,70,3,71,0
+planB db 4,64,4,144,4,153-20+1,4,149,4,72,0
+.code
+testBuy proc near
+ lodsb
+ or al,al
+ jz tbFinish
+ cmp al,available
+ ja tbFinish
+ mov choice,al
+ lodsb
+ mov cursor,al
+ push si
+ call deploy
+ pop si
+ jmp testBuy
+tbFinish:
+ ret
+testBuy endp
+testRun proc near
+ call reset
+trBuild:
+ cmp available,4
+ jb trBasic
+ mov si,offset planB
+ call testBuy
+trBasic:
+ mov si,offset planA
+ call testBuy
+ cmp available,5
+ jb trStart
+ xor si,si
+trUpgrade:
+ cmp si,towerCount
+ jae trStart
+ mov al,towerCell[si]
+ mov cursor,al
+ push si
+ mov ax,'U'
+ call keyInput
+ pop si
+ inc si
+ jmp trUpgrade
+trStart:
+ mov ax,32
+ call keyInput
+trTick:
+ call stepGame
+ cmp ticks,3000
+ ja failTest
+ cmp playState,1
+ je trTick
+ cmp playState,0
+ jne trFinish
+ cmp survival,0
+ je trBuild
+ cmp wave,6
+ jb trBuild
+ cmp killTable[8],1
+ jne failTest
+ ret
+trFinish:
+ cmp playState,3
+ jne trFail
+ cmp wavesWon,5
+ jne trFail
+ cmp enhanced,0
+ je trOK
+ cmp killTable[8],1
+ jne trFail
+trOK:
+ ret
+trFail:
+ mov al,byte ptr wave
+ add al,48
+ mov testStep[1],al
+ jmp failTest
+testRun endp
+matrix proc near
+ mov mapId,0
+ mov difficulty,1
+matrixLoop:
+ mov enhanced,0
+ mov al,mapId
+ add al,'A'
+ mov testStep,al
+ call testRun
+ mov enhanced,1
+ mov al,mapId
+ add al,'E'
+ mov testStep,al
+ call testRun
+ inc mapId
+ cmp mapId,4
+ jb matrixLoop
+ mov mapId,0
+ mov survival,1
+ mov testStep,'S'
+ call testRun
+ mov survival,0
+ mov testStep,'T'
+ mov difficulty,2
+ call reset
+ cmp credits,200
+ jne failTest
+ mov wave,5
+ call newWave
+ mov remaining,1
+ call spawner
+ cmp life[0],1200
+ jne failTest
+ mov difficulty,0
+ call reset
+ cmp credits,400
+ jne failTest
+ mov wave,5
+ call newWave
+ mov remaining,1
+ call spawner
+ cmp life[0],450
+ jne failTest
+ mov testStep,'U'
+ mov difficulty,1
+ call reset
+ call deploy
+ mov ax,'Z'
+ call keyInput
+ cmp credits,300
+ jne failTest
+ call deploy
+ mov wave,4
+ call newWave
+ mov ax,'U'
+ call keyInput
+ cmp levels[0],1
+ jne failTest
+ mov playState,1
+ mov ax,'R'
+ call keyInput
+ mov ax,'Y'
+ call keyInput
+ cmp credits,247
+ jne failTest
+ cmp towerCount,0
+ jne failTest
+ ret
+matrix endp
