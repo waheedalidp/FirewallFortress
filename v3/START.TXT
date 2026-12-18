@@ -56,6 +56,8 @@ RANKINGS
 Each map, difficulty, mode and game type keeps five local results.
 Campaign victories sort by rating, then score, shorter time and HP.
 Rating combines 40 score, 35 time and 25 HP points. Planning counts.
+Score reaches its 40-point cap at 12500 Core or 14000 Enhanced. Time
+receives 35 points through four minutes, then scales inversely.
 Pause stops both timers. S/A/B/C thresholds are 90/80/70/60. D is a
 lower victory. F means defeat. Survival ranks by completed waves, score,
 shorter time, then HP. Use T/E/D/V on the menu leaderboard to browse.

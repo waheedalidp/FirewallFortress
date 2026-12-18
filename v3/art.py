@@ -70,7 +70,7 @@ for (x,y),(u,v) in zip(path,path[1:]):
 rect(0,0,640,80,0);rect(0,79,640,1,6);rect(0,400,640,80,0);rect(0,400,640,1,6)
 for x,w,t in [(8,140,'SCORE'),(154,174,'SERVER HP'),(334,142,'WAVE'),(482,150,'CREDITS')]:
  panel(x,6,w,46,2,5);label(x+12,12,t,7,13)
-label(13,60,'FIREWALL FORTRESS',9,15);label(182,61,['MAINBOARD','DATA CENTER','DARK NETWORK','CRITICAL'][m],7,13)
+label(13,60,'FIREWALL FORTRESS',9,15);label(176,61,'MAP '+str(m+1),7,13)
 for i,(name,c) in enumerate(zip(['1  FIREWALL','2  ANTIVIRUS','3  IPS','4  IDS','5  HONEYPOT'],[8,11,22,14,12])):
  x=6+126*i;panel(x,407,122,42,2,5);label(x+36,415,name,c,11);label(x+36,431,['50 CR','100 CR','150 CR','75 CR','125 CR'][i],9,12)
 label(8,460,'Arrows Move   Enter Build   Space Start   I Info   U Upgrade   R Sell   P Pause   Esc Menu',15,11)

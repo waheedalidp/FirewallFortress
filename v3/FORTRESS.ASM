@@ -956,7 +956,7 @@ sgAlive:
  cmp life[si],0
  jne sgEnd
  add si,2
- cmp si,26
+ cmp si,spawned
  jb sgAlive
  call waveDone
 sgEnd:

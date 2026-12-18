@@ -193,7 +193,7 @@ trTick:
  jne trAdvance
  cmp wave,5
  jne trAdvance
- cmp ticks,90
+ cmp ticks,174
  jne trAdvance
  call render
  mov dx,offset capField
