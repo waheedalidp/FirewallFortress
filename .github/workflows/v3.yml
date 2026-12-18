@@ -1,0 +1,45 @@
+name: 8086 build and smoke
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install emulators and build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential dosbox dosbox-x xvfb xauth xdotool imagemagick python3-pil
+      - name: Build pinned MASM-compatible assembler
+        run: |
+          git clone --depth 1 --branch v2.20 https://github.com/Baron-von-Riedesel/JWasm.git "$RUNNER_TEMP/jwasm"
+          git -C "$RUNNER_TEMP/jwasm" rev-parse HEAD
+          make -C "$RUNNER_TEMP/jwasm" -f GccUnix.mak -j2
+          assembler="$(find "$RUNNER_TEMP/jwasm" -type f -name jwasm -executable -print -quit)"
+          test -n "$assembler"
+          echo "FF_ASSEMBLER=$assembler" >> "$GITHUB_ENV"
+      - name: Build and exercise v3 campaign
+        run: bash v3/check.sh
+      - name: Upload smoke executable and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: firewall-v3
+          path: |
+            build/v3/
+            build/FORTRESS.EXE
+            build/FORTRESS.LST
+            build/negative.log
+            build/*-result.txt
+            build/*/RESULT.TXT
+            build/*/*.RAW
+            build/*.png
+            build/keyboard/*.png
+            build/keyboard/*TXT
+            build/keyboard/emulator.log
+          if-no-files-found: warn
