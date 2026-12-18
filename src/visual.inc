@@ -432,3 +432,39 @@ dhv_y:
 dhv_done:
     ret
 drawHitValue ENDP
+
+; Animate placement in planning mode. Never advance the game simulation.
+buildVisualDue PROC NEAR
+    push ax
+    push bx
+    push cx
+    push dx
+    xor ah,ah
+    int 1Ah
+    cmp dx,visualClock
+    je bvd_no
+    mov visualClock,dx
+    xor bx,bx
+    xor cx,cx
+bvd_loop:
+    cmp placedLife[bx],0
+    je bvd_next
+    dec placedLife[bx]
+    inc cx
+bvd_next:
+    inc bx
+    cmp bx,DEF_MAX
+    jb bvd_loop
+    or cx,cx
+    jz bvd_no
+    stc
+    jmp bvd_done
+bvd_no:
+    clc
+bvd_done:
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+buildVisualDue ENDP

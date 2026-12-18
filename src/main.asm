@@ -100,7 +100,12 @@ main_tick:
     cmp state,STATE_PLAY
     jne main_loop
     cmp preparing,1
-    je main_loop
+    jne main_simulation
+    call buildVisualDue
+    jnc main_loop
+    call drawState
+    jmp main_loop
+main_simulation:
     call tickDue
     jnc main_visual
     call updateGame

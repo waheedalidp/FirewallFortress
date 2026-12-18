@@ -71,6 +71,30 @@ testVisual PROC NEAR
     call resetGame
     cmp rewardLife[0],0
     jne tv_fail
+    mov state,STATE_MENU
+    mov ax,'D'
+    call handleKey
+    cmp difficulty,1
+    jne tv_fail
+    call resetGame
+    cmp credits,450
+    jne tv_fail
+    mov state,STATE_MENU
+    mov ax,'D'
+    call handleKey
+    cmp difficulty,2
+    jne tv_fail
+    call resetGame
+    cmp credits,225
+    jne tv_fail
+    mov state,STATE_MENU
+    mov ax,'D'
+    call handleKey
+    cmp difficulty,0
+    jne tv_fail
+    call resetGame
+    cmp credits,300
+    jne tv_fail
     clc
     ret
 tv_fail:

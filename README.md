@@ -34,3 +34,5 @@ V1.1 uses a separate RAM frame buffer; at very low emulator cycles increase DOSB
 
 ## v1.3 circuit-board visuals
 Original 12x12 pixel sprites, beveled directional road, cached circuitry, true fractional health bars, interpolated enemy motion, moving tracer patterns, placement highlights, credit pops and selected range outline. Normal combat and wave balance remain unchanged.
+
+Press D at the title to choose Normal (300 credits), Easy (450) or Hard (225). Only Normal records a best score. Use Space to launch waves at your own pace.

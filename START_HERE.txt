@@ -43,3 +43,5 @@ resolved target rather than separately simulated moving bullets.
 
 NEW VISUALS: health bars now scale to the actual enemy maximum.
 Green/yellow/red indicates health. Fallen threats show +30 CR.
+
+Press D on the title to choose Normal/Easy/Hard. Normal = 300, Easy = 450, Hard = 225 starting credits. Normal only saves best scores.

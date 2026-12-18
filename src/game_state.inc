@@ -17,6 +17,15 @@ resetGame PROC NEAR
     mov visualPhase,4
     mov serverHP,START_HP
     mov credits,START_CREDITS
+    cmp difficulty,1
+    jne rg_hard
+    mov credits,450
+    jmp rg_diff_done
+rg_hard:
+    cmp difficulty,2
+    jne rg_diff_done
+    mov credits,225
+rg_diff_done:
     mov wave,1
     mov cursorX,1
     mov cursorY,0

@@ -130,6 +130,18 @@ drawMenu PROC NEAR
 dm_core_mode:
     FF_TEXT 100,84,modeCore,C_GRAY
 dm_mode_done:
+    cmp difficulty,1
+    jne dm_diff_hard
+    FF_TEXT 8,12,diffEasy,C_GREEN
+    jmp dm_diff_done
+dm_diff_hard:
+    cmp difficulty,2
+    jne dm_diff_normal
+    FF_TEXT 8,12,diffHard,C_ORANGE
+    jmp dm_diff_done
+dm_diff_normal:
+    FF_TEXT 8,12,diffNormal,C_GRAY
+dm_diff_done:
     FF_TEXT 8,43,bestLabel,C_CYAN
     call currentBest
     mov cx,8
@@ -185,12 +197,7 @@ drawHelp PROC NEAR
     FF_TEXT 8,108,help6,C_WHITE
     FF_TEXT 8,124,help7,C_WHITE
     FF_TEXT 8,140,help8,C_ORANGE
-    FF_SPRITE 26,154,spriteVirus
-    FF_SPRITE 40,154,spriteWorm
-    FF_SPRITE 54,154,spriteTrojan
-    FF_SPRITE 244,154,spriteFirewall
-    FF_SPRITE 258,154,spriteAntivirus
-    FF_SPRITE 272,154,spriteIPS
+    FF_TEXT 8,154,helpDifficulty,C_GREEN
     FF_TEXT 8,166,helpAdvanced,C_GREEN
     FF_RECT 0,178,320,22,C_NAVY
     FF_TEXT 8,181,helpUpgrade,C_YELLOW

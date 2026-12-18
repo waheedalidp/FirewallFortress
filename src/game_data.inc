@@ -2,6 +2,7 @@
 state DB STATE_MENU
 menuChoice DB 0
 enhancedMode DB 0
+difficulty DB 0 ; 0 normal, 1 easy, 2 hard
 exitFlag DB 0
 lastTickLow DW 0
 lastTickHigh DW 0
@@ -104,6 +105,10 @@ hintNoUpgrade DB 'UPGRADE 75 - LEVEL 2 MAX',0
 hintEnemy DB 'RED THREATS - GREEN SERVER - GREEN CURSOR',0
 hintReady DB 'ARROWS MOVE - ENTER PLACE',0
 bestLabel DB 'BEST',0
+diffNormal DB 'D NORMAL',0
+diffEasy DB 'D EASY',0
+diffHard DB 'D HARD',0
+helpDifficulty DB 'D MENU DIFFICULTY - NORMAL BEST ONLY',0
 soundLabel DB 'SOUND M',0
 soundOn DB 'ON',0
 soundOff DB 'OFF',0
