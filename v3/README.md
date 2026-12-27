@@ -1,6 +1,6 @@
 # Firewall Fortress v3.1
 
-This directory contains the HD game. The root src/ and original build scripts remain the separate v2.0 backup. See START.TXT for controls. The release archive includes the prebuilt VBE graphics assets and DOS MZ executable. No Python runtime is needed to play or to assemble with the supplied data.
+This directory contains the HD game. The root src/ and original build scripts remain the separate v2.1 Classic edition. [Download the playable ZIP](https://github.com/waheedalidp/FirewallFortress/raw/refs/heads/main/downloads/Firewall-Fortress-v3.1-DOS.zip) or see [START.TXT](START.TXT) for controls. The release archive includes the prebuilt VBE graphics assets and DOS MZ executable. No Python runtime is needed to play or to assemble with the supplied data.
 
 ## Build and test
 
