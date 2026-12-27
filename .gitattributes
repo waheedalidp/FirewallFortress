@@ -4,3 +4,6 @@
 *.bat text eol=crlf
 *.png binary
 *.bmp binary
+*.zip binary
+*.[aA][sS][mM] linguist-language=Assembly
+*.[iI][nN][cC] linguist-language=Assembly

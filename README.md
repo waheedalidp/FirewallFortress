@@ -1,52 +1,71 @@
 # Firewall Fortress
 
-**Defend. Detect. Survive.**
+**A tower defense game written in 16-bit x86 Assembly for DOS.** Defend a server against five waves of fictional malware. Place towers near bends, cover new routes as they open and stop the Ransomware boss before it reaches the server.
 
-An original cybersecurity-themed tower-defense mini-game for Air University Karachi's COAL Lab (CS 226L). The gameplay is a fictional simulation: no network connections, malware or security tooling are part of the game.
+**[Download v3.1 for DOSBox (ZIP)](https://github.com/waheedalidp/FirewallFortress/raw/refs/heads/main/downloads/Firewall-Fortress-v3.1-DOS.zip)** · [8086 source](v3/FORTRESS.ASM) · [Screenshot gallery](https://firewall-fortress-8086.quietjam32768.chatgpt.site) · [Build and tests](v3/README.md)
 
-## Target
-- Intel 8086-compatible 16-bit assembly, DOS real mode, VGA Mode 13h (320×200, 256 colors).
-- Three core defenses: Firewall, Antivirus, IPS; three core enemy types: Virus, Worm, Trojan.
-- Five progressive waves, keyboard placement cursor, score, credits, server HP, pause/resume, victory, Game Over, restart and clean exit.
-- Enhanced mode: IDS, Honeypot, Spyware, Ransomware boss and one upgrade per tower. Nonblocking PC speaker cues (M toggles), animated route, separate saved high scores for Core and Enhanced modes.
+![Wave five in Enhanced mode, with the Ransomware boss summoning reinforcements](docs/screenshots/FIELD.png)
 
-## Status
-Version 2.1 — choose mode and difficulty in the configuration menu, enter a player name, place defenses during BUILD time, then press Space. FORTRESS.EXE starts the game. /TEST exercises both Normal five-wave playthroughs, all campaign procedures, persistence and real VGA captures. CI also drives actual keyboard navigation in DOSBox. Build status is determined by CI. Do not substitute Irvine32 or a high-level engine.
+*Firewall Fortress v3.1 HD • 640 × 480 • Air University Karachi • COAL Lab (CS 226L)*
 
-## Repository
-| Location | Purpose |
-|---|---|
-| [src/](src/README.md) | Assembly implementation |
-| [include/](include/README.md) | Shared constants, records and procedure contracts |
-| [assets/](assets/README.md) | Original VGA pixel graphics and maps |
-| [scripts/](scripts/README.md) | Build/run entry points |
-| [tests/](tests/README.md) | Functional and compatibility acceptance checks |
-| [docs/](docs/requirements.md) | Requirements, architecture, graphics and roadmap |
+## Run the game on Windows
 
-Read [requirements](docs/requirements.md), [architecture](docs/architecture.md), [visual design](docs/visual-design.md), [roadmap](docs/roadmap.md), [toolchain](docs/toolchain.md) and the [acceptance checklist](tests/README.md).
+1. Install [DOSBox](https://www.dosbox.com/download.php?main=1) and extract the game ZIP above to `C:\FG31`. GitHub’s **Code → Download ZIP** downloads the repository instead.
+2. Check that `C:\FG31\FORTRESS.EXE`, `MENU.ART` and `MAP0.ART` through `MAP3.ART` are together. Open DOSBox.
+3. Type each command below and press Enter.
 
-Development milestones are integrated through tested PRs. Optional features must never block the core release.
+```dos
+mount c c:\fg31
+c:
+cycles fixed 20000
+fortress
+```
 
-## Final delivery
-See [user guide](docs/final/user-guide.md), [report](docs/final/report.md), [demo guide](docs/final/demo.md), [viva guide](docs/final/viva.md) and [verification](docs/final/verification.md). Download the executable and evidence from the successful Actions artifact. Group members must enter their own names and roll numbers before submission. Do not distribute the toolchain.
+Select **Campaign**, enter your name and press Enter. Press **2** and **Enter** to place an Antivirus tower at the starting cursor. Press **Space** to launch the wave. Towers fire automatically. Press **Alt + Enter** to toggle full screen.
 
-V1.1 uses a separate RAM frame buffer; at very low emulator cycles increase DOSBox speed for smoother presentation (the simulation still uses BIOS ticks).
+## Campaign and Survival
 
-## v1.3 circuit-board visuals
-Original 12x12 pixel sprites, beveled directional road, cached circuitry, true fractional health bars, interpolated enemy motion, moving tracer patterns, placement highlights, credit pops and selected range outline. These visuals carry forward into v2.1.
+| Choose | What changes |
+| --- | --- |
+| Core | Use Firewall, Antivirus and IPS to defend the server for five waves. |
+| Enhanced | Add IDS, Honeypot, upgrades, Spyware and a four-phase boss. |
+| Difficulty | Easy, Normal and Hard start with 400, 300 and 200 credits respectively. |
+| Survival | Clear all four campaign maps to unlock extended play with a boss every fifth wave. |
 
-Press D at the title to choose Normal (300 credits), Easy (450) or Hard (225). In v2.1 each difficulty records its own best score. Use Space to launch waves at your own pace.
+In **Mode and Difficulty**, press **E** to switch modes and **D** to cycle difficulty. The game stores progress and separate local leaderboards in `FF3.DAT`. Keep this file when updating from v3.0.
 
-IPS has an aimed muzzle and a bright moving shot highlight; damage resolution remains deterministic at fire time.
+| Main menu | Wave two | Spyware detection |
+| --- | --- | --- |
+| ![Mode and difficulty in the menu](docs/screenshots/MENU.png) | ![New route and IPS unlocked](docs/screenshots/OPEN.png) | ![Revealed Spyware takes laser damage](docs/screenshots/EYE.png) |
 
-## v2.1 campaign and competition
-Five waves share a reserved network map with second and third entrances activating
-in waves 2 and 4. Core and Enhanced remain separate; defenses progressively
-unlock. Normal/Easy/Hard affect starting credits, HP and movement cadence.
-The Enhanced boss has 500 normal HP, armor and one reinforcement event.
-Match rating uses the fixed score/time/HP benchmarks listed in START_HERE.txt.
-The six local leaderboards save the best five successful runs by rating,
-score, time and HP. Failure is F and does not enter the victory board.
-Name entry, configuration, encyclopedia, tower inspection, settings and
-full end-game results are implemented in Assembly. The BIOS clock is
-used for timing (18.2 Hz), excluding pause. No online service or real malware.
+An IPS can hit hidden Spyware directly. An IDS reveals Spyware so other towers can hit it too. In the final Enhanced wave, spread your defenses along the route so a local shutdown cannot disable them all.
+
+## Controls
+
+| Keys | Action |
+| --- | --- |
+| Arrows / WASD | Move the cursor |
+| 1–5, Enter | Choose an unlocked defense and deploy it |
+| Space / P / M | Launch the wave / pause or resume / toggle sound |
+| I / U | Inspect / upgrade from wave four in Enhanced mode |
+| G / Z | Relocate / undo the latest placement during planning |
+| R, then Y or N | Confirm or cancel a sale. Refunds are 100% in planning and 70% during combat. |
+| Esc | Return to the menu or exit to DOS from the menu |
+| Enter / D / S / X at results | Replay / show details / open scores / return to DOS |
+
+## Source and verification
+
+The **[v3 directory](v3/)** contains the current game. Start with [FORTRESS.ASM](v3/FORTRESS.ASM) for the `.8086` directive, graphics and targeting. Follow [MAIN.INC](v3/MAIN.INC) for the BIOS clock and input loop, [ENGINE.INC](v3/ENGINE.INC) for waves and damage, and [RECORDS.INC](v3/RECORDS.INC) for scoring and persistence.
+
+All gameplay runs in Assembly. [art.py](v3/art.py) exports artwork and map tables offline. The ready-to-play ZIP needs no Python or assembler. The graphics require VESA mode 101h.
+
+[Automated test run](https://github.com/waheedalidp/FirewallFortress/actions/runs/50376674024) · [Assembly tests](v3/TEST.INC) · [Keyboard checks](v3/keys.sh) · [Full controls](v3/START.TXT)
+
+The v3.1 tests cover scripted Normal campaigns on four maps in both modes, targeted difficulty checks, HUD redraws, Spyware targeting and keyboard navigation. They run in DOSBox and DOSBox-X, with a separate live keyboard check in DOSBox.
+
+**Download SHA-256**  
+`6bf032fa33ed78fd91105555b8930586f057c7e0fc7257eaaa10c9064c57ab7e`
+
+### Earlier edition
+
+[Classic v2.1](src/main.asm) runs at 320 × 200 in VGA mode 13h. The root [build scripts](scripts/), [Classic documentation](docs/final/) and [PLAY.BAT](PLAY.BAT) belong to that edition. Use [v3/](v3/) for the HD project.
